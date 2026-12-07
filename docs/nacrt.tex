@@ -1,0 +1,29 @@
+\documentclass[11pt,a4paper]{article}
+\input{article-style}
+\hypersetup{pdftitle={Opis problema in načrt dela}}
+\begin{document}
+\thispagestyle{empty}
+\smallcap{PROJEKT 7 \enspace / \enspace NAČRT DELA}
+\par\vspace{4pt}
+{\Huge\sffamily\bfseries Skupna geodetska razdalja\\[2pt] kubičnih grafov\par}
+\vspace{7pt}
+\sectiontitle{Raziskovalno vprašanje}
+Kateri povezani enostavni kubični grafi na $n$ vozliščih minimizirajo oziroma maksimizirajo skupno dolžino vseh najkrajših poti? Posebej nas zanima, ali pri primerjavi z Wienerjevim indeksom spremembo ekstrema pojasnijo cikli ali pa je odločilna njihova medsebojna lega.
+
+Za vsak neurejen par različnih vozlišč $\{u,v\}$ potrebujemo razdaljo $d(u,v)$ in število geodetk $\sigma(u,v)$. Prispevek para k Wienerjevemu indeksu je $d(u,v)$, prispevek k skupni geodetski razdalji pa $d(u,v)\sigma(u,v)$. Izbira povezanih kubičnih grafov ohranja stopnjo vseh vozlišč enako, dopušča pa tako mostove kot močno simetrične primere.
+
+\subhead{1. Popis majhnih grafov}
+Z nautyjevim generatorjem \texttt{geng} ustvarimo po enega predstavnika vsakega izomorfnostnega razreda za sode $n$ od 4 do 20. Z iskanjem v širino iz vsakega izvora hkrati izračunamo oba indeksa. Zabeležimo vse grafe na ekstremnih vrednostih in preseke množic ekstremov za oba indeksa. Število predstavnikov primerjamo z objavljenimi tabelami.
+
+\subhead{2. Strukturne meritve in kontrola}
+Za vsak graf shranimo zapis graph6, premer, ožino, mostove, števila kratkih ciklov in prekrivanje ciklov na povezavah. Pri istem $n$ primerjamo strukturne parametre s $\tgd$ ter posebej obravnavamo vozliščno tranzitivne grafe. Na potencah matrike sosednosti preverimo, ali dva neodvisna izračuna vrneta enake razdalje in večkratnosti.
+
+\subhead{3. Iskanje pri večjem redu}
+Za vse sode rede od 22 do 40 primerjamo naključne kubične grafe, verige majhnih blokov in kandidate, pridobljene z lokalnimi zamenjavami povezav. Uporabimo več začetkov, fiksno seme in beležimo tudi zavrnjene predloge. Manjše znane primere uporabimo kot kontrolo kakovosti iskanja.
+
+\subhead{4. Domneva in dokaz}
+Iz rezultatov sestavimo preverljivi domnevi o minimumu in maksimumu. Pri verigi kopij $K_4-e$ določimo prispevek geodetk z obema krajiščema v istem bloku in prispevek poti čez mostove. S podaljšanjem verige za en blok poskusimo izpeljati rekurzijo in sklenjeno formulo.
+
+\subhead{Končni izdelki}
+Poročilo bo vsebovalo definicijo, algoritem, primerjavo ekstremov, strukturne rezultate in dokaz za izbrano družino. Priložimo program z navodili, tabele vseh meritev, grafe in kratko predstavitev za zagovor.
+\end{document}

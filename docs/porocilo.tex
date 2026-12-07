@@ -1,0 +1,148 @@
+\documentclass[11pt,a4paper]{article}
+\input{article-style}
+\hypersetup{pdftitle={Skupna geodetska razdalja kubičnih grafov},pdfsubject={Projekt 7}}
+\begin{document}
+\thispagestyle{empty}
+\smallcap{PROJEKT 7 \enspace / \enspace RAČUNSKA TEORIJA GRAFOV}
+\par\vspace{2pt}
+{\Huge\sffamily\bfseries Skupna geodetska razdalja\\[2pt] kubičnih grafov\par}
+\vspace{3pt}
+{\large\color{muted}Ekstremni grafi, večkratnost najkrajših poti in verige blokov\par}
+\vspace{4pt}
+
+Med vsemi $510\,489$ povezanimi kubičnimi grafi na 20 vozliščih je najmanjša skupna geodetska razdalja $495$, največja pa $7\,266$. Oba grafa sta enolična do izomorfizma. V maksimizatorju trije mostovi povezujejo bloke, skozi katere lahko najkrajša pot teče na več načinov. V minimizatorju ima samo 15 od 190 parov več kot eno najkrajšo pot. Ta razlika pojasni del razhajanja z Wienerjevim indeksom.
+
+\subhead{Problem in definicija}
+Obravnavamo končne, enostavne, povezane, neusmerjene grafe stopnje 3. Njihov red $n$ je sod in vsaj 4, saj je $3n=2|E|$. Za različni vozlišči $u,v$ označimo dolžino najkrajše poti z $d(u,v)$ in število takih poti s $\sigma(u,v)$. Po definiciji iz razdelka 3.6 projektnega gradiva velja
+\[
+  \tgd(G)=\sum_{\{u,v\}\in\binom{V}{2}}d(u,v)\sigma(u,v),\qquad
+  W(G)=\sum_{\{u,v\}\in\binom{V}{2}}d(u,v).
+\]
+Vsak neurejen par štejemo enkrat. Velja $\tgd-W=\sum d(u,v)(\sigma(u,v)-1)\ge0$. Enakost pomeni, da ima vsak par enolično najkrajšo pot. V kocki ima denimo vsak od štirih antipodnih parov šest najkrajših poti dolžine tri. Skupaj ti pari prispevajo $72$ k $\tgd$ in $12$ k $W$.
+
+\subhead{Izračun brez naštevanja poti}
+Iz vsakega izvora $s$ izvedemo iskanje v širino (BFS). Čakalna vrsta obravnava vozlišča po naraščajoči razdalji. Vsaka geodetka do $v$ ima enolično predzadnje vozlišče v prejšnji plasti. Zato zadošča naslednji postopek.
+\begin{center}\small
+\begin{tabular}{@{}r@{\quad}p{.82\linewidth}@{}}
+1 & Nastavi $d[s]=0$, $\sigma[s]=1$, druge razdalje na $\infty$ in druga števila poti na 0. V vrsto dodaj $s$.\\
+2 & Odvzemi $u$ iz vrste. Za vsakega soseda $v$ ob prvem obisku nastavi $d[v]=d[u]+1$ in ga dodaj v vrsto.\\
+3 & Za \emph{vsakega} soseda z $d[v]=d[u]+1$ prištej $\sigma[u]$ k $\sigma[v]$. Ponavljaj koraka 2 in 3 do izpraznitve vrste.\\
+4 & Za $v>s$ prištej $d[v]$ k $W$ in $d[v]\sigma[v]$ k $\tgd$. Ponovi za naslednji izvor.\\
+\end{tabular}
+\end{center}
+Za $m$ povezav je čas $O(n(n+m))$, pri kubičnih grafih $O(n^2)$. Pomožni prostor enega iskanja je $O(n)$. Program dodatno izračuna premer, ožino, mostove, kratke cikle in prekrivanje.
+
+\subhead{Neodvisna kontrola}
+Če je $A$ matrika sosednosti, prvi $j>0$, za katerega je $(A^j)_{uv}>0$, določa razdaljo. Vrednost tega elementa tedaj šteje natanko vse geodetke. Ta drugi postopek je potrdil oba indeksa, premer in statistiki večkratnosti na vseh $556\,471$ grafih popisa in vseh $196\,102$ ocenah pri iskanju.
+
+\subhead{English abstract}
+The exhaustive census gives a unique minimizer and maximizer of total geodesic distance at each admissible order through 20. At order 18 the Wiener-maximizing chain has total geodesic distance $3\,259$, while a chain containing $K_{3,3}-e$ attains $3\,665$. A bridge decomposition gives exact formulas for capped diamond chains of every length. Searches at orders 22 to 40 support a conjecture with three families of maximizers.
+
+\newpage
+\sectiontitle{Izčrpni rezultati do 20 vozlišč}
+Program \texttt{geng -c -d3 -D3 n} iz paketa nauty 2.8.9 je ustvaril po enega predstavnika vsakega izomorfnostnega razreda. Pri $n=20$ smo združili tri disjunktne izhodne razrede generatorja. Vseh devet števil grafov se ujema z Meringerjevo tabelo povezanih regularnih grafov.
+
+\begin{center}\small
+\setlength{\tabcolsep}{6.5pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+&&\multicolumn{2}{c}{$\tgd$}&\multicolumn{2}{c}{$W$}&\multicolumn{2}{c}{skupni}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+$n$ & št. grafov & min & maks & min & maks & min & maks\\\midrule
+\tableinput tables/exact.tex
+\bottomrule\end{tabular}
+\end{center}
+\captiontext{Oklepaj podaja število izomorfnostnih razredov, kadar vrednost $W$ doseže več grafov. Zadnja stolpca štejeta preseka množic minimizatorjev oziroma maksimizatorjev obeh indeksov. Vsak ekstrem $\tgd$ ima pri danem redu enega predstavnika.}
+
+\subhead{Kateri grafi dosežejo meje?}
+Pri $n=4$ je edini graf $K_4$. Pri $n=6$ dosežeta minimum trikotna prizma in maksimum $K_{3,3}$, oba imata $W=21$. Pri $n=8$ dobimo minimum z zamenjavo enega vozlišča v $K_{3,3}$ s trikotnikom, katerega vozlišča priključimo trem nekdanjim sosedom. Maksimum doseže kocka. Pri $n=12$ je maksimizator šestkotna prizma. Risbe obeh ekstremov za \emph{vsak} red so v priloženem atlasu, njihovi zapisi graph6 in vsi izenačeni ekstremi $W$ pa v \texttt{extremizers.csv}.
+
+Petersenov graf pri $n=10$ doseže teoretično spodnjo mejo. Petnajst parov je povezanih s povezavo, ostalih 30 ima razdaljo vsaj 2. Tako je $\tgd\ge W\ge 15+2\cdot30=75$. V predstavitvi Petersenovega grafa z dvoelementnimi podmnožicami petčlenske množice so disjunktne podmnožice sosednje. Dve različni sekajoči se podmnožici imata en sam skupni sosed, komplement njune unije. Zato je $\tgd=W=75$. V celotnem popisu velja $\tgd=W$ samo za $K_4$ in Petersenov graf.
+
+\subhead{Eksplicitni minimizator pri $n=20$}
+Vzemimo petkotnik $a_0\ldots a_4$ in desetkotnik $b_0\ldots b_9$. Dodajmo pet vozlišč $x_i$, vsako povežimo z $a_i$, $b_{2i}$ in $b_{2i+5}$ (indeksi pri $b$ so modulo 10). Tako dobimo graf z $W=450$. Petnajst parov na razdalji 3 ima po dve najkrajši poti, ostali imajo po eno, zato je $\tgd=450+15\cdot3=495$. Vrednosti $W$ in $\tgd$ imata pri tem redu skupni minimum. Pri $n=12,14,16,18$ sta množici minimizatorjev disjunktni.
+
+\subhead{Velikost poskusa}
+\input{tables/timing}
+
+\newpage
+\sectiontitle{Kaj prispeva k veliki razdalji?}
+Za vsak graf smo shranili premer, ožino, števila $C_3,\ldots,C_6$ enostavnih neusmerjenih ciklov (tudi s tetivami), število mostov ter število parov z $\sigma>1$ in največjo $\sigma$. Prekrivanje merimo s številom povezav, ki ležijo na vsaj dveh različnih ciklih dolžin 3 do 6. Shranili smo tudi največje število takih ciklov skozi eno povezavo. Program \texttt{countg} je pri vsakem grafu potrdil premer, ožino in $C_3,C_4,C_5$. Za 185 grafov je NetworkX neodvisno potrdil še kratke cikle do dolžine 6, obe meri prekrivanja in mostove.
+
+\begin{center}\includegraphics[width=.99\linewidth]{../figures/structure20.pdf}\end{center}
+\captiontext{Levo temnejša polja vsebujejo več grafov. Desno je vsak graf zastopan enkrat. Pri $n=18$ dobimo podobne korelacije za premer ($0{,}663$), $C_4$ ($0{,}654$) in ožino ($-0{,}073$). Ločena analiza po redih odpravi skupni trend rasti z $n$.}
+
+\subhead{Simetrija in vloga večkratnosti}
+Pri $n=20$ imata dodekaedrski graf in Desarguesov graf enak $W=500$ in premer 5, njuni vrednosti $\tgd$ pa sta 870 in $1\,590$. Največja $\sigma$ je v prvem 6 in v drugem 12. Med sedmimi vozliščno tranzitivnimi grafi reda 20 sega $\tgd$ od 690 do $2\,110$, medtem ko maksimum vseh grafov doseže $7\,266$. Pri $n=8$ je vozliščno tranzitivna kocka maksimizator, pri $n=10$ pa vozliščno tranzitivni Petersenov graf minimizator. Vrednost je torej občutljiva na razporeditev enako dolgih poti.
+
+\subhead{Kateri bloki nastopajo v verigah?}
+$E$ dobimo iz $K_4$ s podrazdelitvijo ene povezave. $P$ dobimo iz trikotne prizme s podrazdelitvijo povezave na enem od trikotnikov. $D=K_4-e$ in $F=K_{3,3}-e$ imata po dve vozlišči stopnje 2. Sosednja bloka v besedi povežemo z mostom med prostima vozliščema stopnje 2. To da pri $n=10,14,16,18,20$ maksimizatorje $\tgd$ z besedami $EE,EDE,EFE,EFP,EDFE$.
+
+\begin{center}\includegraphics[width=.96\linewidth,height=5.3cm,keepaspectratio]{../figures/chains18.pdf}\end{center}
+\captiontext{Dva ekstrema pri $n=18$. Oranžne povezave so mostovi. V bloku $D$ vodita med priključkoma dve geodetki dolžine 2, v $F$ štiri dolžine 3. Izbire na zaporednih blokih se množijo.}
+
+\newpage
+\sectiontitle{Hevristično iskanje in domnevi}
+Obravnavali smo vse sode rede od 22 do 40. Pri vsakem redu smo ustvarili 160 naključnih grafov z enakomernim parjenjem polpovezav in zavračanjem zank, večkratnih povezav ter nepovezanih grafov. To daje enakomeren vzorec \emph{označenih} povezanih kubičnih grafov. Dodali smo posplošene Petersenove grafe, verige blokov in vse razširitve najboljših grafov prejšnjega reda s podrazdelitvijo dveh povezav in povezavo novih vozlišč.
+
+Za vsako smer smo izvedli osem zagonov simuliranega ohlajanja po 900 veljavnih zamenjav dveh povezav. Uporabili smo naključne in strukturne začetke. Izboljšanje sprejmemo vedno, poslabšanje za $\Delta$ na lestvici $\log(\tgd)$ pa z verjetnostjo $\exp(-\Delta/T)$. Geometrijsko ohlajanje vodi od $T=0{,}045$ za minimum oziroma $0{,}08$ za maksimum do $0{,}0007$. Vsako oceno smo zapisali, vključno z zavrnjenimi predlogi. Osnovno seme je 1707. Kontrolna zagona pri 18 in 20 vozliščih sta izhajala iz rezultatov prejšnjega reda in sta znova našla vse štiri točne ekstreme.
+
+\begin{center}\small
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}rrrrlr@{}}\toprule
+$n$ & najdeni min & naključni razpon & najdeni maks & veriga & premera\\\midrule
+\tableinput tables/search.tex
+\bottomrule\end{tabular}
+\end{center}
+\captiontext{Razpon prikazuje najmanjšo in največjo vrednost v 160 začetnih naključnih grafih. Zadnji stolpec podaja premera najboljšega spodnjega in zgornjega kandidata. Kandidata sta zgornja meja za pravi minimum in spodnja meja za pravi maksimum.}
+
+\subhead{Domneva o minimumu}
+Za vsak sod $n\ge4$ obstaja minimizator $\tgd$ brez mostov. Za vsak sod $n\ge14$ lahko izberemo takega minimizatorja tudi brez 4-ciklov. Lastnosti veljata za vse ustrezne izčrpno ugotovljene minimizatorje in za vse najboljše spodnje kandidate do $n=40$. Njun premer je pri $n=22,\ldots,40$ med 4 in 5. Pri $n=14$ ima minimizator ožino 3, zato odsotnost 4-ciklov dopušča trikotnike.
+
+\subhead{Domneva o maksimumu}
+Domnevamo, da za navedene rede vsaj en maksimum doseže naslednja veriga. Potenca označuje zaporedne kopije bloka.
+\[
+\begin{array}{c|c|c}
+ n=10+6k,\ k\ge0 & n=12+6k,\ k\ge1 & n=14+6k,\ k\ge0\\
+ EF^kE & EF^kP & EDF^kE
+\end{array}
+\]
+Vsi najboljši zgornji kandidati so bili najdeni že med sestavljenimi verigami. Iskanje z zamenjavami povezav jim ni izboljšalo vrednosti. Knjižnica začetnih grafov daje tem družinam prednost, zato ostaja globalna optimalnost pri $n>20$ odprta.
+
+\newpage
+\sectiontitle{Izrek za verige diamantov}
+Naj bo $H_k=ED^kE$, torej graf reda $4k+10$. Za vsak $k\ge0$ velja
+\[
+\boxed{\begin{aligned}
+ \tgd(H_k)&=(432k-192)\,2^k+74k+423,\\
+ W(H_k)&=8k^3+60k^2+142k+111 .
+\end{aligned}}
+\]
+
+\subhead{Račun čez most}
+Za graf $U$ s priključkom $x$ postavimo $A_U=\sum_u\sigma(u,x)$ in $B_U=\sum_ud(u,x)\sigma(u,x)$, pri čemer $\sigma(x,x)=1$. Če $U$ in $V$ povežemo z mostom med priključkoma, vsaka pot med blokoma prečka ta most. Za krajišči v različnih blokih se razdalji seštejeta z 1, števili geodetk pa zmnožita. Vsota prispevkov takih parov je zato
+\[
+ B_UA_V+A_UB_V+A_UA_V .
+\]
+Geodetke s krajiščema v istem bloku ostanejo v njem, saj bi morale sicer dvakrat prečkati isti most. S tem dobimo tudi skupno vsoto po vseh parih.
+
+\subhead{Dodajanje diamanta}
+Za odprto verigo $ED^k$ označimo z $A_k,B_k$ podatka pri prostem priključku in s $T_k$ notranjo $\tgd$. Za kapico $E$ sta iz priključka dve vozlišči oddaljeni 1 (po ena pot) in dve oddaljeni 2 (po dve poti). Neposredno tako dobimo $(A_0,B_0,T_0)=(7,10,21)$. Za $D$ dobimo $(A_D,B_D,T_D)=(5,6,9)$. Razdalja med priključkoma diamanta je 2, z dvema geodetkama. Dodani most zato za vsak stari izvor podaljša pot do novega priključka za 3 in podvoji število poti. Po formuli za most je
+\[
+\begin{aligned}
+ A_{k+1}&=5+2A_k, & B_{k+1}&=6+2B_k+6A_k,\\
+ T_{k+1}&=T_k+9+5B_k+11A_k. &&
+\end{aligned}
+\]
+Z indukcijo dobimo $A_k=12\cdot2^k-5$ in $B_k=(36k-14)2^k+24$.
+Zadnja rekurzija da $T_k=(180k-298)2^k+74k+319$. Desna kapica doda $21+7B_k+17A_k$. Vstavitev dokazuje prvo trditev.
+
+Pri $W$ prištejemo vsak par enkrat. Odprta veriga ima $5+4k$ vozlišč, vsota njihovih razdalj do priključka pa je $b_k=6+13k+6k^2$, saj $b_0=6$ in $b_{k+1}=4+b_k+3(5+4k)$. Začetni notranji indeks je 13. Dodajanje diamanta ga poveča za $7+4b_k+8(5+4k)$, zaključna kapica pa za $13+5b_k+11(5+4k)$. Seštevanje da drugo formulo. \hfill$\square$
+
+\subhead{Zakaj same kopije $D$ na dolgi rok ne zadoščajo}
+Med priključkoma kapic v $EF^kE$ je razdalja $4k+1$ in natanko $4^k$ geodetk. Že ta en par prispeva $(4k+1)4^k$. Pri istem redu $n=10+12j$ primerjamo $EF^{2j}E$ in $ED^{3j}E$. Spodnja meja prvega je $(8j+1)16^j$, izrek pa da za drugega rast reda $j8^j$. Za vse dovolj velike $j$ ima prva veriga strogo večjo $\tgd$. To dokazuje omejitev diamantne družine neodvisno od hevristike.
+
+{\footnotesize\color{muted}
+\textbf{Viri.} Projektno gradivo FMF, razdelek 3.6 in projekt 7 (priloženi izseki).
+B.\,D. McKay in A. Piperno, \emph{Practical graph isomorphism, II}, J. Symbolic Comput. 60 (2014), 94--112. \href{https://doi.org/10.1016/j.jsc.2013.09.003}{doi.org/10.1016/j.jsc.2013.09.003}.
+M. Meringer, \emph{Regular Graphs}, tabela povezanih regularnih grafov. \url{https://www.mathe2.uni-bayreuth.de/markus/reggraphs.html}.}
+\end{document}

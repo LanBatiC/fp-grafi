@@ -1,0 +1,144 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,booktabs,amsmath,graphicx,tikz}
+\usefonttheme{professionalfonts}
+\definecolor{ink}{HTML}{192F40}\definecolor{teal}{HTML}{00776E}
+\definecolor{rust}{HTML}{AE501B}\definecolor{muted}{HTML}{526571}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vskip.31cm\insertframetitle\par\vskip.10cm}
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\setbeamertemplate{footline}{\hspace{.8cm}{\color{muted}\scriptsize Projekt 7 \enspace$\cdot$\enspace Kubični grafi}\hfill{\color{muted}\scriptsize\insertframenumber}\hspace{.8cm}\vspace{.2cm}}
+\newcommand{\tgd}{\operatorname{tgd}}
+\newcommand{\accenttext}[1]{{\color{teal}\bfseries#1}}
+\makeatletter\let\tableinput\@@input\makeatother
+\hypersetup{pdftitle={Zagovor projekta 7 — Skupna geodetska razdalja kubičnih grafov}}
+\begin{document}
+
+\begin{frame}{}
+\noindent{\color{teal}\small\bfseries PROJEKT 7}\par\vspace{3mm}
+{\huge\bfseries Skupna geodetska razdalja\\ kubičnih grafov}\\[4mm]
+Pri 18 vozliščih dva različna grafa odgovorita na dve sorodni vprašanji.\\[4mm]
+\begin{columns}[T,onlytextwidth]
+\column{.47\linewidth}\accenttext{Največja vsota razdalj}\\[1mm]
+{\Large $W=699$}\\ $\tgd=3\,259$
+\column{.49\linewidth}\accenttext{Največja vsota dolžin vseh geodetk}\\[1mm]
+{\Large $\tgd=3\,665$}\\ $W=623$
+\end{columns}
+\end{frame}
+
+\begin{frame}{Kaj štejemo pri enem paru vozlišč?}
+\begin{columns}[c,onlytextwidth]
+\column{.60\linewidth}
+Za vsak neurejen par pomnožimo razdaljo s številom najkrajših poti.
+\[
+ \tgd(G)=\sum_{\{u,v\}}d(u,v)\sigma(u,v).
+\]
+V kocki med nasprotnima ogliščema zamenjamo tri koordinate v poljubnem vrstnem redu.\\[2mm]
+\accenttext{En antipodni par prispeva $3\cdot 3!=18$.}\\
+K Wienerjevemu indeksu prispeva 3.
+\column{.35\linewidth}
+\centering
+\begin{tikzpicture}[scale=1.08,line width=.9pt,draw=muted]
+\coordinate (a) at (0,0);\coordinate(b) at (1.65,0);\coordinate(c) at (1.65,1.65);\coordinate(d) at (0,1.65);
+\coordinate (e) at (.65,.65);\coordinate(f) at (2.3,.65);\coordinate(g) at (2.3,2.3);\coordinate(h) at (.65,2.3);
+\draw (a)--(b)--(c)--(d)--cycle (e)--(f)--(g)--(h)--cycle (a)--(e) (b)--(f) (c)--(g) (d)--(h);
+\foreach \p in {b,c,d,e,f,h}{\fill[teal] (\p) circle(2.1pt);}
+\fill[rust] (a) circle(3pt) node[below=1pt] {$u$};\fill[rust] (g) circle(3pt) node[above=1pt] {$v$};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{En BFS iz vsakega izvora}
+\begin{columns}[c,onlytextwidth]
+\column{.57\linewidth}
+Za vsako vozlišče hranimo dve števili, $d(s,v)$ in $\sigma(s,v)$. Začetek je $(0,1)$ pri izvoru $s$.
+\[
+ \sigma(s,v)=\sum_{\substack{u\sim v\\ d(s,u)=d(s,v)-1}}\sigma(s,u).
+\]
+Vsak predzadnji korak pripada eni prejšnji plasti. Čas za celoten kubični graf je $O(n^2)$.
+\column{.39\linewidth}
+\centering
+\begin{tikzpicture}[scale=.90,line width=1pt,draw=muted]
+\draw (0,0)--(1.45,.75)--(2.9,0)--(1.45,-.75)--cycle;
+\foreach \x/\y/\s in {0/0/1,1.45/.75/1,1.45/-.75/1,2.9/0/2}{
+\node[circle,fill=teal,draw=none,text=white,inner sep=2.3pt] at (\x,\y){\small\s};}
+\end{tikzpicture}\\[1mm]{\footnotesize Številke označujejo $\sigma$.}
+\end{columns}
+\vspace{4mm}
+{\small\accenttext{Kontrola.} Prva pozitivna potenca matrike sosednosti za par da razdaljo in število geodetk. Ujemanje velja pri vseh $752\,573$ ocenah.}
+\end{frame}
+
+\begin{frame}{Popis vseh 556\,471 izomorfnostnih razredov}
+\centering\small\setlength{\tabcolsep}{6.5pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+&&\multicolumn{2}{c}{$\tgd$}&\multicolumn{2}{c}{$W$}&\multicolumn{2}{c}{skupni}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+$n$ & št. grafov & min & maks & min & maks & min & maks\\\midrule
+\tableinput tables/exact.tex
+\bottomrule\end{tabular}\\[2mm]
+{\footnotesize Vsak ekstrem $\tgd$ je enoličen do izomorfizma. Oklepaji podajajo večkratne ekstreme $W$.}\\[1mm]
+\accenttext{Petersenov graf doseže $\tgd=W=75$.}
+\end{frame}
+
+\begin{frame}{Kaj pojasni razlike med grafi istega reda?}
+\centering
+\includegraphics[width=.98\linewidth,height=4.75cm,keepaspectratio]{../figures/structure20.pdf}\\[1mm]
+\raggedright
+Pri $n=20$ imata dodekaedrski in Desarguesov graf premer 5 in $W=500$. Njuni skupni geodetski razdalji sta \accenttext{870} in \accenttext{1\,590}.
+\end{frame}
+
+\begin{frame}{Enako dolge poti se čez mostove množijo}
+\small
+$D=K_4-e$ ima med prostima priključkoma dve geodetki, $F=K_{3,3}-e$ štiri. Kapico $E$ dobimo s podrazdelitvijo povezave v $K_4$, kapico $P$ s podrazdelitvijo povezave trikotnika v trikotni prizmi.
+\begin{center}\includegraphics[width=.95\linewidth,height=4.5cm,keepaspectratio]{../figures/chains18.pdf}\end{center}
+\centering\accenttext{Pri 18 vozliščih $EFP$ preseže dvojni diamant $EDDE$ za 406.}
+\end{frame}
+
+\begin{frame}{Iskanje od 22 do 40 vozlišč}
+\begin{columns}[c,onlytextwidth]
+\column{.40\linewidth}\small
+160 naključnih označenih grafov na red. Dodani začetki iz verig, posplošenih Petersenovih grafov in razširitev manjših kandidatov.\\[2mm]
+Osem zagonov v vsako smer, po 900 veljavnih zamenjav dveh povezav.\\[2mm]
+Kontrola pri 18 in 20 vozliščih je vrnila vse štiri točne ekstreme.
+\column{.59\linewidth}\centering
+\includegraphics[width=\linewidth]{../figures/search.pdf}
+\end{columns}
+\vspace{3mm}
+\accenttext{Pri $n=40$ sta najboljši najdeni vrednosti $3\,065$ in $2\,398\,604$.}
+\end{frame}
+
+\begin{frame}{Izrek za verigo $H_k=ED^kE$}
+\small
+Pri prostem priključku $x$ shranimo $A=\sum_u\sigma(u,x)$ in $B=\sum_ud(u,x)\sigma(u,x)$. Ob spajanju dveh grafov z enim mostom je prispevek parov iz različnih grafov
+\[
+  B_1 A_2 + A_1 B_2 + A_1 A_2.
+\]
+En dodani diamant podvoji število poti do novega priključka in vsako tako pot podaljša za 3. Rekurzija za odprto verigo in zaključna kapica dasta
+\[
+\begin{aligned}
+ \tgd(H_k)&={\color{teal}(432k-192)2^k+74k+423},\\
+ W(H_k)&=8k^3+60k^2+142k+111 .
+\end{aligned}
+\]
+Pri $k=2$ dobimo izmerjeni vrednosti $\tgd=3\,259$ in $W=699$. Že en par v $EF^{2j}E$ prispeva $(8j+1)16^j$, zato ta družina za dovolj velik $j$ prehiti enako veliko verigo $ED^{3j}E$.
+\end{frame}
+
+\begin{frame}{Domnevi za poljuben red}
+\accenttext{Minimum}\\
+Za vsak sod $n\ge4$ obstaja minimizator brez mostov. Za $n\ge14$ lahko izberemo takega tudi brez 4-ciklov.\\[4mm]
+\accenttext{Maksimum}\\
+Glede na ostanek reda po modulu 6 pričakujemo naslednje maksimizatorje.
+\[
+\begin{array}{c|c|c}
+10+6k,\ k\ge0 & 12+6k,\ k\ge1 & 14+6k,\ k\ge0\\
+EF^kE & EF^kP & EDF^kE
+\end{array}
+\]
+Popis dokazuje posamezne ekstreme do 20 vozlišč. Formula za diamantne verige velja za vse $k$. Globalna optimalnost kandidatov nad 20 vozlišči ostaja odprta.
+\end{frame}
+\end{document}

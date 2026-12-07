@@ -1,0 +1,26 @@
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,array,fancyhdr,xcolor}
+\usepackage[a4paper,left=22mm,right=22mm,top=21mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{192F40}
+\definecolor{teal}{HTML}{00776E}
+\definecolor{muted}{HTML}{526571}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 0.4pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{5pt plus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Projekt 7 \enspace$\cdot$\enspace Kubični grafi}
+\fancyfoot[R]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sectiontitle}[1]{\par{\Large\sffamily\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\subhead}[1]{\par\addvspace{5pt}{\sffamily\bfseries\color{teal}#1}\par\nopagebreak\vspace{-1pt}}
+\newcommand{\smallcap}[1]{{\footnotesize\sffamily\bfseries\color{teal}#1}}
+\newcommand{\tgd}{\operatorname{tgd}}
+\newcommand{\sig}{\sigma}
+\newcommand{\captiontext}[1]{{\footnotesize\color{muted}#1\par}}
+\urlstyle{same}
+\makeatletter\let\tableinput\@@input\makeatother
