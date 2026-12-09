@@ -13,13 +13,13 @@ Kateri povezani enostavni kubični grafi na $n$ vozliščih minimizirajo oziroma
 Za vsak neurejen par različnih vozlišč $\{u,v\}$ potrebujemo razdaljo $d(u,v)$ in število geodetk $\sigma(u,v)$. Prispevek para k Wienerjevemu indeksu je $d(u,v)$, prispevek k skupni geodetski razdalji pa $d(u,v)\sigma(u,v)$. Izbira povezanih kubičnih grafov ohranja stopnjo vseh vozlišč enako, dopušča pa tako mostove kot močno simetrične primere.
 
 \subhead{1. Popis majhnih grafov}
-Z nautyjevim generatorjem \texttt{geng} ustvarimo po enega predstavnika vsakega izomorfnostnega razreda za sode $n$ od 4 do 20. Z iskanjem v širino iz vsakega izvora hkrati izračunamo oba indeksa. Zabeležimo vse grafe na ekstremnih vrednostih in preseke množic ekstremov za oba indeksa. Število predstavnikov primerjamo z objavljenimi tabelami.
+V okolju SageMath z generatorjem \texttt{graphs.nauty\_geng} ustvarimo po enega predstavnika vsakega izomorfnostnega razreda za sode $n$ od 4 do 20. Za vsak dobljeni objekt \texttt{Graph} z iskanjem v širino izračunamo oba indeksa. Zabeležimo vse grafe na ekstremnih vrednostih in preseke množic ekstremov za oba indeksa. Število predstavnikov primerjamo z objavljenimi tabelami.
 
 \subhead{2. Strukturne meritve in kontrola}
-Za vsak graf shranimo zapis graph6, premer, ožino, mostove, števila kratkih ciklov in prekrivanje ciklov na povezavah. Pri istem $n$ primerjamo strukturne parametre s $\tgd$ ter posebej obravnavamo vozliščno tranzitivne grafe. Na potencah matrike sosednosti preverimo, ali dva neodvisna izračuna vrneta enake razdalje in večkratnosti.
+Za vsak graf shranimo zapis graph6, premer, ožino, mostove, števila kratkih ciklov in prekrivanje ciklov na povezavah. Pri istem $n$ primerjamo strukturne parametre s $\tgd$ ter posebej obravnavamo vozliščno tranzitivne grafe. Z neodvisnim izračunom potenc matrike sosednosti preverimo razdalje in večkratnosti. Za izbrane grafe uporabimo tudi vgrajene metode okolja SageMath.
 
 \subhead{3. Iskanje pri večjem redu}
-Za vse sode rede od 22 do 40 primerjamo naključne kubične grafe, verige majhnih blokov in kandidate, pridobljene z lokalnimi zamenjavami povezav. Uporabimo več začetkov, fiksno seme in beležimo tudi zavrnjene predloge. Manjše znane primere uporabimo kot kontrolo kakovosti iskanja.
+Za vse sode rede od 22 do 40 primerjamo naključne kubične grafe, verige majhnih blokov in kandidate, pridobljene z lokalnimi zamenjavami povezav. V SageMath uporabimo isto merilo kot pri popisu. Uporabimo več začetkov in fiksno seme ter beležimo tudi zavrnjene predloge. Manjše znane primere uporabimo kot kontrolo kakovosti iskanja.
 
 \subhead{4. Domneva in dokaz}
 Iz rezultatov sestavimo preverljivi domnevi o minimumu in maksimumu. Pri verigi kopij $K_4-e$ določimo prispevek geodetk z obema krajiščema v istem bloku in prispevek poti čez mostove. S podaljšanjem verige za en blok poskusimo izpeljati rekurzijo in sklenjeno formulo.

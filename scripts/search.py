@@ -6,35 +6,22 @@ import io
 import math
 from pathlib import Path
 import random
-import subprocess
+from tempfile import TemporaryDirectory
 
-from graphs import chain, chain_words, decode, encode, expansions, generalized_petersen, random_cubic, switch
+from sage.all import Graph
+
+from graphs import chain, chain_words, decode, expansions, generalized_petersen, random_cubic, switch
+from sage_metrics import FIELDS, measure
 
 ROOT = Path(__file__).resolve().parents[1]
 META = ["stage", "direction", "restart", "step", "origin", "accepted"]
 SIDES = ("min", "max")
 
 
-class Evaluator:
-    def __init__(self, binary):
-        self.proc = subprocess.Popen([binary, "--interactive"], stdin=subprocess.PIPE,
-                                     stdout=subprocess.PIPE, text=True, bufsize=1)
-        self.fields = self.proc.stdout.readline().strip().split(",")
-        if self.fields[:3] != ["graph6", "n", "tgd"]:
-            raise RuntimeError("unexpected evaluator header")
-
-    def __call__(self, n, graph):
-        self.proc.stdin.write(encode(n, graph) + "\n")
-        self.proc.stdin.flush()
-        row = self.proc.stdout.readline().rstrip("\n").split(",")
-        if len(row) != len(self.fields):
-            raise RuntimeError("incomplete evaluator response")
-        return [row[0], *map(int, row[1:])]
-
-    def close(self):
-        self.proc.stdin.close()
-        if self.proc.wait() != 0:
-            raise RuntimeError("metric evaluator failed")
+def score_graph(n, edges):
+    """Build the labelled Sage graph without changing the order used by the search RNG."""
+    graph = Graph([range(n), edges], format="vertices_and_edges")
+    return measure(graph)
 
 
 def exact_starts(order):
@@ -50,7 +37,7 @@ def exact_starts(order):
     return result
 
 
-def search_order(n, previous, evaluator, trace, rng, steps, samples):
+def search_order(n, previous, trace, rng, steps, samples):
     best = {}
     pools = {where: [] for where in ("uniform", "chain", "petersen", "grow_min", "grow_max")}
 
@@ -62,7 +49,7 @@ def search_order(n, previous, evaluator, trace, rng, steps, samples):
                 best[side] = (meta[:], row[:])
 
     def offer(graph, stage, index, origin, side="both"):
-        row = evaluator(n, graph)
+        row = score_graph(n, graph)
         record(row, [stage, side, "", index, origin, ""])
         pools[stage].append((row[2], row[0], origin))
 
@@ -91,12 +78,12 @@ def search_order(n, previous, evaluator, trace, rng, steps, samples):
         high, low = (0.045 if side == "min" else 0.08), 0.0007
         for restart, (origin, (_, code, _)) in enumerate(starts, 1):
             current = decode(code)
-            row = evaluator(n, current)
+            row = score_graph(n, current)
             score = row[2]
             record(row, ["anneal", side, restart, 0, origin, 1])
             for step in range(1, steps + 1):
                 proposal = switch(n, current, rng)
-                row = evaluator(n, proposal)
+                row = score_graph(n, proposal)
                 delta = sign * math.log(row[2] / score)
                 temperature = high * (low / high) ** ((step - 1) / max(1, steps - 1))
                 accept = delta >= 0 or rng.random() < math.exp(delta / temperature)
@@ -108,7 +95,6 @@ def search_order(n, previous, evaluator, trace, rng, steps, samples):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--measure", type=Path, default=ROOT / "build/measure")
     parser.add_argument("--seed", type=int, default=1707)
     parser.add_argument("--steps", type=int, default=900, help="valid switches per restart")
     parser.add_argument("--samples", type=int, default=160, help="uniform labelled baselines per order")
@@ -118,26 +104,27 @@ def main():
     if args.steps < 1 or args.samples < 1 or args.last % 2 or not 18 <= args.last <= 62:
         parser.error("positive sample sizes and an even last order from 18 to 62 are required")
     args.output.mkdir(parents=True, exist_ok=True)
-    evaluator = Evaluator(args.measure)
     previous = exact_starts(16)
-    try:
-        with (args.output / "search.csv.gz").open("wb") as raw, \
+    # Keep a partial run separate from the published trace and winners.
+    with TemporaryDirectory(dir=args.output) as tmp:
+        folder = Path(tmp)
+        with (folder / "search.csv.gz").open("wb") as raw, \
                 gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=6, mtime=0) as compressed, \
                 io.TextIOWrapper(compressed, newline="") as log, \
-                (args.output / "search_best.csv").open("w", newline="") as out:
+                (folder / "search_best.csv").open("w", newline="") as out:
             trace, winners = csv.writer(log), csv.writer(out)
-            trace.writerow(META + evaluator.fields)
-            winners.writerow(["extreme"] + META + evaluator.fields)
+            trace.writerow(META + list(FIELDS))
+            winners.writerow(["extreme"] + META + list(FIELDS))
             for n in range(18, args.last + 1, 2):
                 rng = random.Random(args.seed + 1009 * n)
-                best = search_order(n, previous, evaluator, trace, rng, args.steps, args.samples)
+                best = search_order(n, previous, trace, rng, args.steps, args.samples)
                 for side, (meta, row) in best.items():
                     winners.writerow([side] + meta + row)
                     previous[side] = decode(row[0])
                 out.flush()
                 print(f"{n}: {best['min'][1][2]} .. {best['max'][1][2]}", flush=True)
-    finally:
-        evaluator.close()
+        for name in ("search.csv.gz", "search_best.csv"):
+            (folder / name).replace(args.output / name)
 
 
 if __name__ == "__main__":

@@ -53,10 +53,10 @@ K Wienerjevemu indeksu prispeva 3.
 \end{columns}
 \end{frame}
 
-\begin{frame}{En BFS iz vsakega izvora}
+\begin{frame}{Iskanje v širino v okolju SageMath}
 \begin{columns}[c,onlytextwidth]
 \column{.57\linewidth}
-Za vsako vozlišče hranimo dve števili, $d(s,v)$ in $\sigma(s,v)$. Začetek je $(0,1)$ pri izvoru $s$.
+Za izvor $s$ in vsako vozlišče $v$ hranimo razdaljo $d(s,v)$ in število geodetk $\sigma(s,v)$. Začetek je $(0,1)$ pri izvoru $s$.
 \[
  \sigma(s,v)=\sum_{\substack{u\sim v\\ d(s,u)=d(s,v)-1}}\sigma(s,u).
 \]
@@ -70,7 +70,7 @@ Vsak predzadnji korak pripada eni prejšnji plasti. Čas za celoten kubični gra
 \end{tikzpicture}\\[1mm]{\footnotesize Številke označujejo $\sigma$.}
 \end{columns}
 \vspace{4mm}
-{\small\accenttext{Kontrola.} Prva pozitivna potenca matrike sosednosti za par da razdaljo in število geodetk. Ujemanje velja pri vseh $752\,573$ ocenah.}
+{\small\accenttext{Kontrola.} NumPy s potencami matrike sosednosti potrdi razdalje in večkratnosti pri vseh $752\,573$ ocenah.}
 \end{frame}
 
 \begin{frame}{Popis vseh 556\,471 izomorfnostnih razredov}
@@ -103,7 +103,7 @@ $D=K_4-e$ ima med prostima priključkoma dve geodetki, $F=K_{3,3}-e$ štiri. Kap
 \begin{columns}[c,onlytextwidth]
 \column{.40\linewidth}\small
 160 naključnih označenih grafov na red. Dodani začetki iz verig, posplošenih Petersenovih grafov in razširitev manjših kandidatov.\\[2mm]
-Osem zagonov v vsako smer, po 900 veljavnih zamenjav dveh povezav.\\[2mm]
+V SageMath ovrednotimo vsako zamenjavo. Osem zagonov v vsako smer po 900 veljavnih korakov.\\[2mm]
 Kontrola pri 18 in 20 vozliščih je vrnila vse štiri točne ekstreme.
 \column{.59\linewidth}\centering
 \includegraphics[width=\linewidth]{../figures/search.pdf}

@@ -1,13 +1,13 @@
-"""Independent adjacency-power and NetworkX checks of the delivered graphs and results."""
-import subprocess
+"""Verify the census, heuristic search and chain formulas under SageMath."""
 from collections import Counter
-from csv import DictReader
+from itertools import combinations
 from pathlib import Path
 import pandas as pd
 import numpy as np
 import networkx as nx
+from sage.all import Graph
 
-from graphs import chain, encode
+from graphs import chain
 from census import EXPECTED
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +84,40 @@ def cycle_check(row):
         raise AssertionError(f"NetworkX structural check failed on {row.graph6}")
 
 
+def sage_pair_check(graph):
+    """Count geodesics with exact Sage integer matrices and native distances."""
+    distance = graph.distance_matrix()
+    diameter = int(graph.diameter())
+    pairs = [[] for _ in range(diameter + 1)]
+    for u, v in combinations(range(graph.order()), 2):
+        pairs[distance[u, v]].append((u, v))
+    adjacency = graph.adjacency_matrix(sparse=False)
+    walks = adjacency
+    tgd, max_sigma, multiple = 0, 0, 0
+    for d in range(1, diameter + 1):
+        for u, v in pairs[d]:
+            sigma = int(walks[u, v])
+            if sigma < 1:
+                raise AssertionError("positive distance without a shortest walk")
+            tgd += d * sigma
+            max_sigma = max(max_sigma, sigma)
+            multiple += sigma > 1
+        if d < diameter:
+            walks = walks * adjacency
+    return tgd, int(graph.wiener_index()), diameter, max_sigma, multiple
+
+
+def check_symmetry(extreme):
+    columns = ["graph6", "automorphisms", "vertex_orbits"]
+    reference = pd.read_csv(DATA / "symmetry.csv.gz", usecols=columns, keep_default_na=False)
+    joined = extreme[["graph6"]].merge(reference, on="graph6", validate="one_to_one", how="left")
+    for row in joined.itertuples():
+        group = Graph(row.graph6, format="graph6").automorphism_group()
+        if (group.order(), len(group.orbits())) != (row.automorphisms, row.vertex_orbits):
+            raise AssertionError(f"Sage / countg symmetry mismatch: {row.graph6}")
+    print(f"Sage matched automorphism orders and orbit counts on {len(joined)} extremizers.")
+
+
 def check_identifications(extreme):
     triangle = nx.complete_bipartite_graph(3, 3)
     neighbors = list(triangle[0])
@@ -114,10 +148,14 @@ def main():
     sample = census[census.n >= 14].groupby("n", group_keys=False).sample(n=6, random_state=1707)
     extreme = pd.read_csv(DATA / "extremizers.csv", keep_default_na=False)
     check_identifications(extreme)
+    check_symmetry(extreme)
     best = pd.read_csv(DATA / "search_best.csv", keep_default_na=False)
     structural = pd.concat([census[census.n <= 12], sample, extreme, best]).drop_duplicates("graph6")
     for row in structural.itertuples():
         cycle_check(row)
+        actual = sage_pair_check(Graph(row.graph6, format="graph6"))
+        if actual != tuple(getattr(row, field) for field in CHECK):
+            raise AssertionError(f"Sage native geodesic check failed on {row.graph6}")
     for n in (18, 20):
         for side in ("min", "max"):
             a = extreme.loc[(extreme.n == n) & extreme[f"tgd_{side}"], "graph6"].item()
@@ -125,13 +163,13 @@ def main():
             if not nx.is_isomorphic(nx.from_graph6_bytes(a.encode()), nx.from_graph6_bytes(b.encode())):
                 raise AssertionError("calibration extremizer mismatch")
     print(f"NetworkX matched cycles, overlap, girth and bridges on {len(structural)} graphs.")
-    codes = [encode(4*k + 10, chain("E" + "D"*k + "E")) for k in range(14)]
-    out = subprocess.run([ROOT / "build/measure"], input="\n".join(codes) + "\n",
-                         text=True, capture_output=True, check=True)
-    for k, row in enumerate(DictReader(out.stdout.splitlines())):
-        assert int(row["tgd"]) == (432*k - 192)*2**k + 74*k + 423
-        assert int(row["wiener"]) == 8*k**3 + 60*k**2 + 142*k + 111
-    print("Both diamond-chain formulas matched for k=0,...,13 (orders 10 through 62).")
+    print(f"Sage exact matrix powers, Wiener index and diameter matched on {len(structural)} graphs.")
+    for k in range(14):
+        graph = Graph(list(chain("E" + "D" * k + "E")), format="list_of_edges")
+        tgd, wiener, *_ = sage_pair_check(graph)
+        if tgd != (432*k - 192)*2**k + 74*k + 423 or wiener != 8*k**3 + 60*k**2 + 142*k + 111:
+            raise AssertionError(f"diamond-chain formula failed for k={k}")
+    print("Sage confirmed both diamond-chain formulas for k=0,...,13 (orders 10 through 62).")
 
 
 if __name__ == "__main__":

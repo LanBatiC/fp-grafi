@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 import pandas as pd
+from sage.features.nauty import NautyExecutable
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 PATTERN = re.compile(rb"Graph (\d+) : groupsize=(\d+); orbits=(\d+); diameter=(\d+); "
@@ -12,12 +13,13 @@ PATTERN = re.compile(rb"Graph (\d+) : groupsize=(\d+); orbits=(\d+); diameter=(\
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--countg", default="countg")
+    parser.add_argument("--countg", help="override Sage’s nauty countg executable")
     args = parser.parse_args()
+    countg = args.countg or NautyExecutable("countg").absolute_filename()
     parts, groups = [], []
     for chunk in pd.read_csv(DATA / "census.csv.gz", keep_default_na=False, chunksize=12000):
         codes = ("\n".join(chunk.graph6) + "\n").encode()
-        proc = subprocess.run([args.countg, "-q", "-V", "--aoZgTWP"], input=codes,
+        proc = subprocess.run([countg, "-q", "-V", "--aoZgTWP"], input=codes,
                               stdout=subprocess.PIPE, check=True)
         parsed = [list(map(int, row.groups())) for row in PATTERN.finditer(proc.stdout)]
         cols = ["line", "automorphisms", "vertex_orbits", "diameter", "girth", "c3", "c4", "c5"]

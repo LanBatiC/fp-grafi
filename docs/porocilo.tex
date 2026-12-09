@@ -21,7 +21,7 @@ Obravnavamo končne, enostavne, povezane, neusmerjene grafe stopnje 3. Njihov re
 Vsak neurejen par štejemo enkrat. Velja $\tgd-W=\sum d(u,v)(\sigma(u,v)-1)\ge0$. Enakost pomeni, da ima vsak par enolično najkrajšo pot. V kocki ima denimo vsak od štirih antipodnih parov šest najkrajših poti dolžine tri. Skupaj ti pari prispevajo $72$ k $\tgd$ in $12$ k $W$.
 
 \subhead{Izračun brez naštevanja poti}
-Iz vsakega izvora $s$ izvedemo iskanje v širino (BFS). Čakalna vrsta obravnava vozlišča po naraščajoči razdalji. Vsaka geodetka do $v$ ima enolično predzadnje vozlišče v prejšnji plasti. Zato zadošča naslednji postopek.
+V okolju SageMath 10.10 vsak graf predstavimo z objektom \texttt{Graph}. Iz vsakega izvora $s$ izvedemo iskanje v širino (BFS). Čakalna vrsta obravnava vozlišča po naraščajoči razdalji. Vsaka geodetka do $v$ ima enolično predzadnje vozlišče v prejšnji plasti. Zato zadošča naslednji postopek.
 \begin{center}\small
 \begin{tabular}{@{}r@{\quad}p{.82\linewidth}@{}}
 1 & Nastavi $d[s]=0$, $\sigma[s]=1$, druge razdalje na $\infty$ in druga števila poti na 0. V vrsto dodaj $s$.\\
@@ -30,17 +30,17 @@ Iz vsakega izvora $s$ izvedemo iskanje v širino (BFS). Čakalna vrsta obravnava
 4 & Za $v>s$ prištej $d[v]$ k $W$ in $d[v]\sigma[v]$ k $\tgd$. Ponovi za naslednji izvor.\\
 \end{tabular}
 \end{center}
-Za $m$ povezav je čas $O(n(n+m))$, pri kubičnih grafih $O(n^2)$. Pomožni prostor enega iskanja je $O(n)$. Program dodatno izračuna premer, ožino, mostove, kratke cikle in prekrivanje.
+Za $m$ povezav je čas $O(n(n+m))$, pri kubičnih grafih $O(n^2)$. Pomožni prostor enega iskanja je $O(n)$. Sosede dobimo z metodo \texttt{neighbors}, mostove z metodo \texttt{bridges}. Cikle do dolžine 6 naštejemo z omejenim iskanjem v globino. Če takega cikla ni, ožino vrne metoda \texttt{girth}.
 
 \subhead{Neodvisna kontrola}
-Če je $A$ matrika sosednosti, prvi $j>0$, za katerega je $(A^j)_{uv}>0$, določa razdaljo. Vrednost tega elementa tedaj šteje natanko vse geodetke. Ta drugi postopek je potrdil oba indeksa, premer in statistiki večkratnosti na vseh $556\,471$ grafih popisa in vseh $196\,102$ ocenah pri iskanju.
+Če je $A$ matrika sosednosti, prvi $j>0$, za katerega je $(A^j)_{uv}>0$, določa razdaljo. Vrednost tega elementa tedaj šteje natanko vse geodetke. Neodvisni izračun s knjižnico NumPy je potrdil oba indeksa, premer in statistiki večkratnosti na vseh $556\,471$ grafih popisa in vseh $196\,102$ ocenah pri iskanju. Pri izbranih grafih primerjavo ponovimo s celoštevilskimi matrikami v SageMath ter metodama \texttt{distance\_matrix} in \texttt{wiener\_index}.
 
 \subhead{English abstract}
-The exhaustive census gives a unique minimizer and maximizer of total geodesic distance at each admissible order through 20. At order 18 the Wiener-maximizing chain has total geodesic distance $3\,259$, while a chain containing $K_{3,3}-e$ attains $3\,665$. A bridge decomposition gives exact formulas for capped diamond chains of every length. Searches at orders 22 to 40 support a conjecture with three families of maximizers.
+The exhaustive SageMath census gives a unique minimizer and maximizer of total geodesic distance at each admissible order through 20. At order 18 the Wiener-maximizing chain has total geodesic distance $3\,259$, while a chain containing $K_{3,3}-e$ attains $3\,665$. A bridge decomposition gives exact formulas for capped diamond chains of every length. Searches at orders 22 to 40 support a conjecture with three families of maximizers.
 
 \newpage
 \sectiontitle{Izčrpni rezultati do 20 vozlišč}
-Program \texttt{geng -c -d3 -D3 n} iz paketa nauty 2.8.9 je ustvaril po enega predstavnika vsakega izomorfnostnega razreda. Pri $n=20$ smo združili tri disjunktne izhodne razrede generatorja. Vseh devet števil grafov se ujema z Meringerjevo tabelo povezanih regularnih grafov.
+V okolju SageMath smo prek \texttt{graphs.nauty\_geng} z možnostmi \texttt{-c -d3 -D3} ustvarili po enega predstavnika vsakega izomorfnostnega razreda. Pri $n=20$ smo združili tri disjunktne izhodne razrede generatorja. Metoda \texttt{graph6\_string} poveže vsako vrstico meritev z grafom, iz katerega izhaja. Vseh devet števil grafov se ujema z Meringerjevo tabelo povezanih regularnih grafov.
 
 \begin{center}\small
 \setlength{\tabcolsep}{6.5pt}\renewcommand{\arraystretch}{1.15}
@@ -66,7 +66,7 @@ Vzemimo petkotnik $a_0\ldots a_4$ in desetkotnik $b_0\ldots b_9$. Dodajmo pet vo
 
 \newpage
 \sectiontitle{Kaj prispeva k veliki razdalji?}
-Za vsak graf smo shranili premer, ožino, števila $C_3,\ldots,C_6$ enostavnih neusmerjenih ciklov (tudi s tetivami), število mostov ter število parov z $\sigma>1$ in največjo $\sigma$. Prekrivanje merimo s številom povezav, ki ležijo na vsaj dveh različnih ciklih dolžin 3 do 6. Shranili smo tudi največje število takih ciklov skozi eno povezavo. Program \texttt{countg} je pri vsakem grafu potrdil premer, ožino in $C_3,C_4,C_5$. Za 185 grafov je NetworkX neodvisno potrdil še kratke cikle do dolžine 6, obe meri prekrivanja in mostove.
+Za vsak graf smo shranili premer, ožino, števila $C_3,\ldots,C_6$ enostavnih neusmerjenih ciklov (tudi s tetivami), število mostov ter število parov z $\sigma>1$ in največjo $\sigma$. Prekrivanje merimo s številom povezav, ki ležijo na vsaj dveh različnih ciklih dolžin 3 do 6. Shranili smo tudi največje število takih ciklov skozi eno povezavo. Program \texttt{countg} je pri vsakem grafu potrdil premer, ožino in $C_3,C_4,C_5$. Za 185 grafov je NetworkX neodvisno potrdil še kratke cikle do dolžine 6, obe meri prekrivanja in mostove. Pri ekstremnih grafih velikost grupe avtomorfizmov in število orbit primerjamo z rezultatom metode \texttt{automorphism\_group} v SageMath.
 
 \begin{center}\includegraphics[width=.99\linewidth]{../figures/structure20.pdf}\end{center}
 \captiontext{Levo temnejša polja vsebujejo več grafov. Desno je vsak graf zastopan enkrat. Pri $n=18$ dobimo podobne korelacije za premer ($0{,}663$), $C_4$ ($0{,}654$) in ožino ($-0{,}073$). Ločena analiza po redih odpravi skupni trend rasti z $n$.}
@@ -84,7 +84,7 @@ $E$ dobimo iz $K_4$ s podrazdelitvijo ene povezave. $P$ dobimo iz trikotne prizm
 \sectiontitle{Hevristično iskanje in domnevi}
 Obravnavali smo vse sode rede od 22 do 40. Pri vsakem redu smo ustvarili 160 naključnih grafov z enakomernim parjenjem polpovezav in zavračanjem zank, večkratnih povezav ter nepovezanih grafov. To daje enakomeren vzorec \emph{označenih} povezanih kubičnih grafov. Dodali smo posplošene Petersenove grafe, verige blokov in vse razširitve najboljših grafov prejšnjega reda s podrazdelitvijo dveh povezav in povezavo novih vozlišč.
 
-Za vsako smer smo izvedli osem zagonov simuliranega ohlajanja po 900 veljavnih zamenjav dveh povezav. Uporabili smo naključne in strukturne začetke. Izboljšanje sprejmemo vedno, poslabšanje za $\Delta$ na lestvici $\log(\tgd)$ pa z verjetnostjo $\exp(-\Delta/T)$. Geometrijsko ohlajanje vodi od $T=0{,}045$ za minimum oziroma $0{,}08$ za maksimum do $0{,}0007$. Vsako oceno smo zapisali, vključno z zavrnjenimi predlogi. Osnovno seme je 1707. Kontrolna zagona pri 18 in 20 vozliščih sta izhajala iz rezultatov prejšnjega reda in sta znova našla vse štiri točne ekstreme.
+Za vsako smer smo izvedli osem zagonov simuliranega ohlajanja po 900 veljavnih zamenjav dveh povezav. Uporabili smo naključne in strukturne začetke. Izboljšanje sprejmemo vedno, poslabšanje za $\Delta$ na lestvici $\log(\tgd)$ pa z verjetnostjo $\exp(-\Delta/T)$. Geometrijsko ohlajanje vodi od $T=0{,}045$ za minimum oziroma $0{,}08$ za maksimum do $0{,}0007$. Vsak veljaven predlog smo ovrednotili v SageMath z istim postopkom kot pri popisu. Zapisali smo tudi ocene zavrnjenih predlogov. Osnovno seme je 1707. Kontrolna zagona pri 18 in 20 vozliščih sta izhajala iz rezultatov prejšnjega reda in sta znova našla vse štiri točne ekstreme.
 
 \begin{center}\small
 \setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.10}
@@ -138,11 +138,14 @@ Zadnja rekurzija da $T_k=(180k-298)2^k+74k+319$. Desna kapica doda $21+7B_k+17A_
 
 Pri $W$ prištejemo vsak par enkrat. Odprta veriga ima $5+4k$ vozlišč, vsota njihovih razdalj do priključka pa je $b_k=6+13k+6k^2$, saj $b_0=6$ in $b_{k+1}=4+b_k+3(5+4k)$. Začetni notranji indeks je 13. Dodajanje diamanta ga poveča za $7+4b_k+8(5+4k)$, zaključna kapica pa za $13+5b_k+11(5+4k)$. Seštevanje da drugo formulo. \hfill$\square$
 
+Program \texttt{scripts/chains.sage} preveri začetne pogoje in obe rekurziji v polinomskem kolobarju $\mathbb{Q}[k,z]$. Pri tem $z$ predstavlja $2^k$, zato indukcijskemu koraku ustreza zamenjava $(k,z)\mapsto(k+1,2z)$.
+
 \subhead{Zakaj same kopije $D$ na dolgi rok ne zadoščajo}
 Med priključkoma kapic v $EF^kE$ je razdalja $4k+1$ in natanko $4^k$ geodetk. Že ta en par prispeva $(4k+1)4^k$. Pri istem redu $n=10+12j$ primerjamo $EF^{2j}E$ in $ED^{3j}E$. Spodnja meja prvega je $(8j+1)16^j$, izrek pa da za drugega rast reda $j8^j$. Za vse dovolj velike $j$ ima prva veriga strogo večjo $\tgd$. To dokazuje omejitev diamantne družine neodvisno od hevristike.
 
 {\footnotesize\color{muted}
 \textbf{Viri.} Projektno gradivo FMF, razdelek 3.6 in projekt 7 (priloženi izseki).
 B.\,D. McKay in A. Piperno, \emph{Practical graph isomorphism, II}, J. Symbolic Comput. 60 (2014), 94--112. \href{https://doi.org/10.1016/j.jsc.2013.09.003}{doi.org/10.1016/j.jsc.2013.09.003}.
-M. Meringer, \emph{Regular Graphs}, tabela povezanih regularnih grafov. \url{https://www.mathe2.uni-bayreuth.de/markus/reggraphs.html}.}
+M. Meringer, \emph{Regular Graphs}, tabela povezanih regularnih grafov. \url{https://www.mathe2.uni-bayreuth.de/markus/reggraphs.html}.
+The Sage Developers, \emph{SageMath Reference Manual: Graph Theory}. \url{https://doc.sagemath.org/html/en/reference/graphs/}.}
 \end{document}

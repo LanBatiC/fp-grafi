@@ -1,6 +1,5 @@
 """Generate the report figures and the labelled atlas from the computed rows."""
 from pathlib import Path
-import subprocess
 import numpy as np
 import pandas as pd
 import networkx as nx
@@ -9,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.colors import LinearSegmentedColormap
+
+from sage.all import Graph, set_random_seed
 
 from graphs import CAPS, BLOCKS, chain
 
@@ -47,15 +48,9 @@ def chain_layout(word):
 
 
 def layout(g):
-    text = "graph G {" + " ".join(f"{u} -- {v};" for u, v in g.edges) + "}"
-    result = subprocess.run(["neato", "-Gstart=17", "-Goverlap=false", "-Tplain"],
-                            input=text, capture_output=True, check=True, text=True)
-    pos = {}
-    for line in result.stdout.splitlines():
-        p = line.split()
-        if p and p[0] == "node":
-            pos[int(p[1])] = (float(p[2]), float(p[3]))
-    return pos
+    # Use the same initial conditions for the labelled atlas on every rerun.
+    set_random_seed(17)
+    return Graph(g).layout(layout="spring", iterations=100)
 
 
 def draw(ax, g, pos, numbered=False):

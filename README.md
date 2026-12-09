@@ -12,39 +12,46 @@ Projekt vsebuje popoln popis 556.471 povezanih enostavnih kubičnih grafov do 20
 | [Predstavitev](docs/zagovor.pdf) in [govorne opombe](docs/opombe.md) | Devet diapozitivov za približno 14 minut, s pojasnili za zagovor. |
 | [Popis ekstremov](data/exact_summary.csv) in [rezultati iskanja](data/search_summary.csv) | Kratki tabeli za neposredno uporabo. |
 
-### Izračun enega grafa
+### Izračun v SageMath
 
-Potrebujete prevajalnik C++17 in GNU Make. Program bere po en niz graph6 na vrstico. Podpira povezane enostavne kubične grafe sodih redov od 4 do 62. Spodnji primer izračuna metrike za kocko.
+Popis in hevristično iskanje uporabljata isti izračun na objektih `Graph` v okolju SageMath. V korenu projekta lahko v konzoli `sage` izračunate indeksa za Petersenov graf.
 
-```sh
-make
-echo 'Gl_XIS' | ./build/measure
+```python
+import sys
+sys.path.insert(0, "scripts")
+from sage_metrics import FIELDS, measure
+meritve = dict(zip(FIELDS, measure(graphs.PetersenGraph())))
+print(meritve["tgd"], meritve["wiener"])  # 75 75
 ```
 
-Pričakovani izhod ima **tgd 132**, **wiener 48**, premer 3, ožino 4, šest 4-ciklov in največjo večkratnost 6. Za seznam grafov preusmerite datoteko z `./build/measure < grafi.g6 > meritve.csv`. V Pythonu lahko zapis preberete z `nx.from_graph6_bytes(koda.encode("ascii"))`.
+V ukazni vrstici lahko obdelate tudi datoteko z enim zapisom graph6 na vrstico. Program podpira povezane enostavne kubične grafe sodih redov od 4 do 62.
+
+```sh
+echo 'Gl_XIS' | sage -python scripts/sage_metrics.py
+sage -python scripts/sage_metrics.py < grafi.g6 > meritve.csv
+```
+
+Pri kocki dobite **tgd 132**, **wiener 48**, premer 3, ožino 4, šest 4-ciklov in največjo večkratnost 6.
 
 ### Ponovitev projekta
 
-Uporabljeni so bili Python 3.12.14, GCC 14.2.0, nauty 2.8.9, Graphviz (`neato`) in pdfLaTeX. Na sistemu z Debianom zagotovi paket `nauty` programa `nauty-geng` in `nauty-countg`. Različico 2.8.9 lahko tudi prevedete iz uradnega arhiva z `./configure` in `make geng countg`. Potrebujete še LaTeX s paketi beamer, TikZ, booktabs, microtype in Latin Modern. [nauty in Traces](https://pallini.di.uniroma1.it/)
-
-V razpakirani mapi projekta zaženite spodnje ukaze. Ukaz za ponovitev znova izvede poskuse in zapiše rezultate v `data/`, `figures/` in `docs/`. Datoteka `timings.csv` vsebuje čase na računalniku, na katerem izvedete popis.
+Poskuse smo izvedli v uradni sliki `sagemath/sagemath:10.10` s Pythonovim interpreterjem, ki je del SageMath. Za lokalno ponovitev namestite SageMath 10.10 z nautyjevima programoma `geng` in `countg`. Uporabljene različice knjižnic za statistiko, neodvisne preglede in slike so zapisane v `requirements.txt`. Za gradnjo dokumentov potrebujete GNU Make in pdfLaTeX s paketi beamer, TikZ, booktabs, microtype in Latin Modern. [Namestitev SageMath](https://doc.sagemath.org/html/en/installation/) · [Uradna slika SageMath](https://hub.docker.com/r/sagemath/sagemath)
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
+sage --version
+sage -pip install -r requirements.txt
 make reproduce
 ```
 
-Make sam poišče običajna imena nautyjevih programov. Če sta prevedena lokalno, uporabite na primer `make reproduce GENG=/opt/nauty/geng COUNTG=/opt/nauty/countg`. V okolju brez nameščenega nautyja lahko vnaprej izračunane tabele preverite z `make verify`. Za ponovno izdelavo treh besedilnih PDF-jev iz priloženih tabel in slik zadošča `make docs`.
+Ukaz najprej izvede izčrpni popis, nato iskanje, analizo simetrije, izdelavo slik, neodvisne kontrole in gradnjo PDF-jev. Izračun ponovi iz začetka in zapiše rezultate v `data/`, `figures/` in `docs/`. Za hiter poskus do reda 12 uporabite `sage -python scripts/census.py --last 12 --output /tmp/projekt7-12`. Za simbolni dokaz rekurzij zaženite `sage scripts/chains.sage`. Če izvršljiva datoteka ni na poti, lahko navedete `make reproduce SAGE=/pot/do/sage`.
 
 | Cilj | Izvedba |
 | --- | --- |
-| `make census` | Generiranje z `geng`, izračun v C++, povzetek, vsi izenačeni ekstremi in Pearsonove korelacije pri fiksnem redu. |
+| `make census` | Sageov generator `graphs.nauty_geng`, izračun obeh indeksov in strukturnih meritev, povzetek, vsi izenačeni ekstremi in Pearsonove korelacije pri fiksnem redu. |
 | `make search` | Kalibracija pri 18 in 20 vozliščih ter iskanje pri 22 do 40. Uporablja izračunana ekstrema reda 16 v `extremizers.csv`. |
 | `make symmetry` | Velikost grupe avtomorfizmov in število orbit vozlišč za vsak graf popisa. `countg` preveri še pet strukturnih parametrov. |
 | `make analysis` | Tabele za poročilo, tri slike in označeni atlas iz meritev. |
-| `make verify` | Neodvisni izračun z matrikami, preverjanje ciklov, izomorfizmov in formul za verige. |
+| `make verify` | Pregled z NumPy, neodvisnimi Sageovimi matrikami in grupami, preverjanje ciklov in izomorfizmov ter simbolni izračun za verige. |
 
 ### Podatki
 
@@ -59,13 +66,13 @@ Vse tabele imajo glavo in so zapisane v CSV. Stisnjene datoteke neposredno odpre
 | `symmetry.csv.gz`, `symmetry_summary.csv` | Velikost grupe in število orbit po grafih ter obseg tgd med grafi z eno orbito. Pridruževanje popisu po `graph6`. |
 | `search.csv.gz` | Vseh 196.102 ocen. Vključuje ponovljena stanja, začetke in veljavne zavrnjene predloge. |
 | `search_best.csv`, `search_summary.csv` | Dosežena ekstrema z grafoma, podatki o uspešnem koraku in razpon naključnega vzorca. |
-| `timings.csv` | Procesorski časi generatorja in merilnika. Pri treh procesih za red 20 se časi generatorja seštejejo. |
+| `timings.csv` | Pretečeni čas novega Sageovega popisa pri vsakem redu, vključno z generiranjem, meritvami in zapisom vrstic pred končnim stiskanjem. Pri redu 20 se trije razredi obdelujejo vzporedno. |
 
 V vrsticah meritev pomenita `tgd` in `wiener` vsoti po **neurejenih parih različnih vozlišč**. `diameter` je največja razdalja, `girth` je dolžina najkrajšega cikla. `c3` do `c6` štejejo enostavne cikle po dolžinah, vsakega enkrat, tudi če ima tetivo. Za vsako povezavo preštejemo vse cikle dolžin od 3 do 6, ki jo vsebujejo. `overlap_edges` šteje povezave z vsaj dvema zadetkoma, `peak_cycle_load` pa je največje število zadetkov na povezavi. `bridges` šteje mostove, `max_sigma` je največje število geodetk med parom, `multiple_pairs` pa število parov z več kot eno geodetko.
 
 ### Program in zasnova iskanja
 
-V `src/measure.cpp` vsak izvor sproži BFS s štetjem najkrajših poti. Cikle naštejemo z omejenim iskanjem v globino, mostove pa z vrstnim redom obiska in najnižjim dosegljivim prednikom. Za podprte rede zadoščajo 64-bitna nenegativna cela števila. Pri paru vozlišč je število geodetk omejeno s produktom velikosti notranjih plasti, katerih vsota je največ 60, zato ne preseže 3²⁰. Tudi vsota vseh prispevkov ostane znotraj obsega.
+V `scripts/sage_metrics.py` preberemo sosednosti Sageovega grafa in iz vsakega izvora izvedemo BFS s štetjem najkrajših poti. Cikle naštejemo z iskanjem v globino do dolžine 6. Za ožino uporabimo dolžino najkrajšega najdenega cikla oziroma Sageovo metodo `girth()`, če so vsi cikli daljši. Mostove določi `Graph.bridges()`. Starejši merilnik v C++ je še dosegljiv z ukazom `make build/measure` za primerjavo s prvo različico projekta.
 
 Za iskanje skrbi `scripts/search.py`, za generiranje označenih grafov, zamenjave in konstrukcije pa `scripts/graphs.py`. Pri vsakem redu uporabimo seme `1707 + 1009*n`. Ocenimo 160 neodvisnih naključnih grafov, vse obravnavane verige do zrcaljenja, posplošene Petersenove grafe in vse razširitve najboljših grafov prejšnjega reda. Pri razširitvi podrazdelimo dve različni povezavi in povežemo novi vozlišči. Pri verigah pomenita `D` in `F` grafa K₄−e in K₃,₃−e. Možne kapice so `E` iz K₄, `P` iz trikotne prizme (povezava trikotnika), `R` iz iste prizme (povezava med trikotnikoma) in `B` iz K₃,₃. Pri vsaki kapici podrazdelimo izbrano povezavo.
 
@@ -74,3 +81,5 @@ Vsaka smer simuliranega ohlajanja ima osem začetkov in 900 veljavnih predlogov 
 ### Kaj je bilo preverjeno
 
 Števila izomorfnostnih razredov so bila preverjena z objavljeno tabelo. Neodvisne potence matrik sosednosti so pri **vseh 752.573 vrsticah** potrdile tgd, W, premer, največjo večkratnost in število parov z več geodetkami. NetworkX je pri 185 izbranih grafih preveril števila kratkih ciklov, ožino, mostove in prekrivanje. Na vseh grafih popisa je `countg` potrdil premer, ožino in števila 3-, 4- in 5-ciklov. Preverjeni so bili tudi izomorfizmi opisanih ekstremov in obe formuli za diamantne verige pri vseh 14 programskih velikostih verige. [Meringerjeva tabela](https://www.mathe2.uni-bayreuth.de/markus/reggraphs.html)
+
+Pri ponovitvi s SageMath 10.10 smo primerjali vsako vrstico popisa in dnevnika iskanja s prvo objavljeno različico (revizija `890908f`). Vseh 752.573 vrstic se ujema. Za vseh 39 ekstremnih predstavnikov smo s Sageovo grupo avtomorfizmov preverili red grupe in število orbit. Datoteka `scripts/chains.sage` preveri začetne pogoje in vsak indukcijski korak v polinomskem kolobarju nad racionalnimi števili.

@@ -1,32 +1,34 @@
-PYTHON ?= python3
+SAGE ?= sage
+SAGE_PYTHON = $(SAGE) -python
 CXX ?= c++
 CXXFLAGS ?= -O3 -Wall -Wextra -Wpedantic
-GENG ?= $(or $(shell command -v geng),$(shell command -v nauty-geng),geng)
-COUNTG ?= $(or $(shell command -v countg),$(shell command -v nauty-countg),countg)
 
 .PHONY: all census search symmetry analysis verify docs reproduce
-all: build/measure
+all:
+	echo 'Gl_XIS' | $(SAGE_PYTHON) scripts/sage_metrics.py
 
+# The original standalone evaluator remains available for comparisons.
 build/measure: src/measure.cpp
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) -std=c++17 $< -o $@
 
-census: build/measure
-	$(PYTHON) scripts/census.py --geng "$(GENG)"
-	$(PYTHON) scripts/summarize.py
+census:
+	$(SAGE_PYTHON) scripts/census.py
+	$(SAGE_PYTHON) scripts/summarize.py
 
-search: build/measure
-	$(PYTHON) scripts/search.py
+search:
+	$(SAGE_PYTHON) scripts/search.py
 
 symmetry:
-	$(PYTHON) scripts/symmetry.py --countg "$(COUNTG)"
+	$(SAGE_PYTHON) scripts/symmetry.py $(if $(COUNTG),--countg "$(COUNTG)")
 
 analysis:
-	$(PYTHON) scripts/tables.py
-	$(PYTHON) scripts/figures.py
+	$(SAGE_PYTHON) scripts/tables.py
+	$(SAGE_PYTHON) scripts/figures.py
 
-verify: build/measure
-	$(PYTHON) scripts/verify.py
+verify:
+	$(SAGE_PYTHON) scripts/verify.py
+	$(SAGE) scripts/chains.sage
 
 docs:
 	mkdir -p build/tex
@@ -35,7 +37,7 @@ docs:
 		cp "../build/tex/$$stem.pdf" "$$stem.pdf" || exit 1; \
 	done
 
-reproduce: build/measure
+reproduce:
 	$(MAKE) census
 	$(MAKE) search
 	$(MAKE) symmetry
