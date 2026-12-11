@@ -1,5 +1,5 @@
-"""Reproducible cubic graph search. Record every scored proposal, including rejections."""
-import argparse
+"""Išče kubične grafe z najmanjšo in največjo TGD ter zabeleži vse ocenjene grafe,
+tudi zavrnjene predloge."""
 import csv
 import gzip
 import io
@@ -8,10 +8,14 @@ from pathlib import Path
 import random
 from tempfile import TemporaryDirectory
 
-from sage.all import Graph
-
-from graphs import chain, chain_words, decode, expansions, generalized_petersen, random_cubic, switch
-from sage_metrics import FIELDS, measure
+if __package__:
+    from .cli import ArgumentParser
+    from .graphs import chain, chain_words, decode, expansions, generalized_petersen, random_cubic, switch
+    from .sage_metrics import FIELDS, measure
+else:
+    from cli import ArgumentParser
+    from graphs import chain, chain_words, decode, expansions, generalized_petersen, random_cubic, switch
+    from sage_metrics import FIELDS, measure
 
 ROOT = Path(__file__).resolve().parents[1]
 META = ["stage", "direction", "restart", "step", "origin", "accepted"]
@@ -19,7 +23,9 @@ SIDES = ("min", "max")
 
 
 def score_graph(n, edges):
-    """Build the labelled Sage graph without changing the order used by the search RNG."""
+    """Sestavi označeni graf in ohrani vrstni red povezav za ponovljiv naključni izbor."""
+    from sage.all import Graph
+
     graph = Graph([range(n), edges], format="vertices_and_edges")
     return measure(graph)
 
@@ -33,7 +39,7 @@ def exact_starts(order):
                     if row[f"tgd_{side}"] == "True":
                         result[side] = decode(row["graph6"])
     if set(result) != set(SIDES):
-        raise ValueError(f"missing exact starting graphs at {order}")
+        raise ValueError(f"V popisu manjkajo začetni ekstremni grafi reda {order}.")
     return result
 
 
@@ -94,18 +100,24 @@ def search_order(n, previous, trace, rng, steps, samples):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, default=1707)
-    parser.add_argument("--steps", type=int, default=900, help="valid switches per restart")
-    parser.add_argument("--samples", type=int, default=160, help="uniform labelled baselines per order")
-    parser.add_argument("--last", type=int, default=40)
-    parser.add_argument("--output", type=Path, default=ROOT / "data")
+    parser = ArgumentParser(__doc__)
+    parser.options.add_argument("--seed", type=int, default=1707, metavar="SEME",
+                                help="seme generatorja naključnih števil (privzeto 1707)")
+    parser.options.add_argument("--steps", type=int, default=900, metavar="KORAKI",
+                                help="število veljavnih zamenjav povezav na zagon (privzeto 900)")
+    parser.options.add_argument("--samples", type=int, default=160, metavar="ŠTEVILO",
+                                help="število naključnih označenih grafov za vsak red (privzeto 160)")
+    parser.options.add_argument("--last", type=int, default=40, metavar="RED",
+                                help="največje število vozlišč, sodo število od 18 do 62 (privzeto 40)")
+    parser.options.add_argument("--output", type=Path, default=ROOT / "data", metavar="MAPA",
+                                help="mapa za dnevnik iskanja in najboljše kandidate (privzeto data/)")
     args = parser.parse_args()
     if args.steps < 1 or args.samples < 1 or args.last % 2 or not 18 <= args.last <= 62:
-        parser.error("positive sample sizes and an even last order from 18 to 62 are required")
+        parser.error("Vrednosti --steps in --samples morata biti pozitivni, "
+                     "--last pa mora biti sodo število od 18 do 62.")
     args.output.mkdir(parents=True, exist_ok=True)
     previous = exact_starts(16)
-    # Keep a partial run separate from the published trace and winners.
+    # Prejšnji dnevnik in najboljše kandidate zamenjamo šele po končanem iskanju.
     with TemporaryDirectory(dir=args.output) as tmp:
         folder = Path(tmp)
         with (folder / "search.csv.gz").open("wb") as raw, \
@@ -122,7 +134,8 @@ def main():
                     winners.writerow([side] + meta + row)
                     previous[side] = decode(row[0])
                 out.flush()
-                print(f"{n}: {best['min'][1][2]} .. {best['max'][1][2]}", flush=True)
+                print(f"Red {n} | Najmanjša najdena TGD: {best['min'][1][2]} | "
+                      f"Največja najdena TGD: {best['max'][1][2]}", flush=True)
         for name in ("search.csv.gz", "search_best.csv"):
             (folder / name).replace(args.output / name)
 

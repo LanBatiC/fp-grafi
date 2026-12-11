@@ -1,4 +1,6 @@
-"""Rebuild exact extremes, ties, structural profiles and within-order correlations."""
+"""Za vsak red grafa določi ekstreme, prešteje grafe, ki jih dosežejo,
+zapiše njihove strukturne lastnosti in izračuna korelacije s TGD.
+"""
 from pathlib import Path
 import pandas as pd
 

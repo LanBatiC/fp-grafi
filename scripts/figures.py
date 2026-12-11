@@ -1,4 +1,4 @@
-"""Generate the report figures and the labelled atlas from the computed rows."""
+"""Iz rezultatov izračunov pripravi slike za poročilo in atlas grafov z označenimi vozlišči."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -48,7 +48,7 @@ def chain_layout(word):
 
 
 def layout(g):
-    # Use the same initial conditions for the labelled atlas on every rerun.
+    # Z istim semenom ob vsakem zagonu dobimo enako razporeditev vozlišč v atlasu.
     set_random_seed(17)
     return Graph(g).layout(layout="spring", iterations=100)
 

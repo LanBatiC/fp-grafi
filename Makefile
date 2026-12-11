@@ -1,16 +1,9 @@
 SAGE ?= sage
-SAGE_PYTHON = $(SAGE) -python
-CXX ?= c++
-CXXFLAGS ?= -O3 -Wall -Wextra -Wpedantic
+SAGE_PYTHON ?= $(SAGE) -python
 
 .PHONY: all census search symmetry analysis verify docs reproduce
 all:
-	echo 'Gl_XIS' | $(SAGE_PYTHON) scripts/sage_metrics.py
-
-# The original standalone evaluator remains available for comparisons.
-build/measure: src/measure.cpp
-	mkdir -p build
-	$(CXX) $(CXXFLAGS) -std=c++17 $< -o $@
+	echo 'ICOf@pSb?' | $(SAGE_PYTHON) scripts/sage_metrics.py
 
 census:
 	$(SAGE_PYTHON) scripts/census.py
@@ -32,7 +25,7 @@ verify:
 
 docs:
 	mkdir -p build/tex
-	cd docs && for stem in porocilo nacrt zagovor; do \
+	cd docs && for stem in porocilo zagovor; do \
 		for pass in 1 2; do pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../build/tex "$$stem.tex" > "../build/tex/$$stem.stdout" || { cat "../build/tex/$$stem.stdout"; exit 1; }; done; \
 		cp "../build/tex/$$stem.pdf" "$$stem.pdf" || exit 1; \
 	done

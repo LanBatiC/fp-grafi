@@ -1,4 +1,4 @@
-"""Verify the census, heuristic search and chain formulas under SageMath."""
+"""V okolju SageMath preveri popis grafov, hevristično iskanje in formuli za verige diamantov."""
 from collections import Counter
 from itertools import combinations
 from pathlib import Path
@@ -19,22 +19,23 @@ def matrix_check(block):
     n = int(block.n.iloc[0])
     size = len(block)
     dtype = np.int32 if n <= 20 else (np.int64 if n <= 40 else object)
-    v, u = np.tril_indices(n, -1)  # graph6 visits (0,1), (0,2), (1,2), ...
+    v, u = np.tril_indices(n, -1)  # Zapis graph6 obravnava pare po vrsti (0,1), (0,2), (1,2), ...
     order = np.arange(len(u))
     codes = np.frombuffer("".join(block.graph6).encode(), dtype=np.uint8).reshape(size, -1)
     if not np.all(codes[:, 0] == n + 63):
-        raise AssertionError("incorrect stored order")
+        raise AssertionError("Shranjeni red grafa se ne ujema z zapisom graph6.")
     bits = ((codes[:, 1 + order // 6] - 63) >> (5 - order % 6)) & 1
     adj = np.zeros((size, n, n), dtype=dtype)
     adj[:, v, u] = bits
     adj[:, u, v] = bits
     if not np.all(adj.sum(axis=2) == 3):
-        raise AssertionError("degree error")
+        raise AssertionError("Vsaj eno vozlišče nima stopnje 3.")
     unseen = np.zeros_like(adj, dtype=bool)
     unseen[:, u, v] = True
     result = np.zeros((size, len(CHECK)), dtype=np.int64)
     walks, d = adj, 1
-    # (A^d)[u,v] counts walks. At the first positive d, every such walk is a geodesic.
+    # (A^d)[u,v] šteje sprehode dolžine d med u in v.
+    # Pri najmanjšem d, za katerega je ta vrednost pozitivna, so vsi ti sprehodi geodetke.
     while True:
         new = unseen & (walks > 0)
         sigma = np.where(new, walks, 0)
@@ -48,11 +49,11 @@ def matrix_check(block):
         if not unseen.any():
             break
         if d == n - 1:
-            raise AssertionError("disconnected graph")
+            raise AssertionError("Graf ni povezan.")
         walks = walks @ adj
         d += 1
     if not np.array_equal(result, block[CHECK].to_numpy()):
-        raise AssertionError("adjacency-power result disagrees with BFS")
+        raise AssertionError("Izračun s potencami matrike sosednosti se ne ujema z iskanjem v širino.")
 
 
 def check_file(filename):
@@ -63,7 +64,8 @@ def check_file(filename):
             for i in range(0, len(g), 192):
                 matrix_check(g.iloc[i:i + 192])
             seen[n] += len(g)
-    print(f"{filename}: adjacency powers matched all {sum(seen.values()):,} records.", flush=True)
+    print(f"Izračun s potencami matrike sosednosti je potrdil vseh {sum(seen.values())} "
+          f"zapisov v datoteki {filename}.", flush=True)
     return seen
 
 
@@ -81,11 +83,11 @@ def cycle_check(row):
     actual = [row.c3, row.c4, row.c5, row.c6, row.overlap_edges, row.peak_cycle_load,
               row.bridges, row.girth]
     if expected != actual:
-        raise AssertionError(f"NetworkX structural check failed on {row.graph6}")
+        raise AssertionError(f"Strukturni podatki grafa {row.graph6} se ne ujemajo z izračunom knjižnice NetworkX.")
 
 
 def sage_pair_check(graph):
-    """Count geodesics with exact Sage integer matrices and native distances."""
+    """Preštej geodetke s celoštevilskimi matrikami in razdaljami, ki jih izračuna SageMath."""
     distance = graph.distance_matrix()
     diameter = int(graph.diameter())
     pairs = [[] for _ in range(diameter + 1)]
@@ -98,7 +100,7 @@ def sage_pair_check(graph):
         for u, v in pairs[d]:
             sigma = int(walks[u, v])
             if sigma < 1:
-                raise AssertionError("positive distance without a shortest walk")
+                raise AssertionError("Za par vozlišč s pozitivno razdaljo ni nobene geodetke.")
             tgd += d * sigma
             max_sigma = max(max_sigma, sigma)
             multiple += sigma > 1
@@ -114,8 +116,9 @@ def check_symmetry(extreme):
     for row in joined.itertuples():
         group = Graph(row.graph6, format="graph6").automorphism_group()
         if (group.order(), len(group.orbits())) != (row.automorphisms, row.vertex_orbits):
-            raise AssertionError(f"Sage / countg symmetry mismatch: {row.graph6}")
-    print(f"Sage matched automorphism orders and orbit counts on {len(joined)} extremizers.")
+            raise AssertionError(f"SageMath in countg sta za simetrije grafa {row.graph6} dobila različne rezultate.")
+    print("SageMath je potrdil velikost grupe avtomorfizmov in število orbit "
+          f"za {len(joined)} ekstremnih grafov.")
 
 
 def check_identifications(extreme):
@@ -135,15 +138,15 @@ def check_identifications(extreme):
     for (n, side), graph in named.items():
         code = extreme.loc[(extreme.n == n) & extreme[f"tgd_{side}"], "graph6"].item()
         if not nx.is_isomorphic(graph, nx.from_graph6_bytes(code.encode())):
-            raise AssertionError(f"identification failed for {n} {side}")
-    print(f"Confirmed {len(named)} named or explicitly constructed extremizers by isomorphism.")
+            raise AssertionError(f"Ekstremni graf reda {n} ({side}) ni izomorfen pričakovanemu grafu.")
+    print(f"S preverjanjem izomorfizma smo prepoznali {len(named)} ekstremnih grafov.")
 
 
 def main():
     if check_file("census.csv.gz") != EXPECTED:
-        raise AssertionError("census mismatch")
+        raise AssertionError("Število grafov po redih se ne ujema s pričakovanim.")
     check_file("search.csv.gz")
-    # Compare independent cycle enumeration on all small graphs, all extrema and a fixed sample.
+    # Cikle neodvisno preštejemo v vseh majhnih in ekstremnih grafih ter v stalnem vzorcu večjih grafov.
     census = pd.read_csv(DATA / "census.csv.gz", keep_default_na=False)
     sample = census[census.n >= 14].groupby("n", group_keys=False).sample(n=6, random_state=1707)
     extreme = pd.read_csv(DATA / "extremizers.csv", keep_default_na=False)
@@ -155,21 +158,23 @@ def main():
         cycle_check(row)
         actual = sage_pair_check(Graph(row.graph6, format="graph6"))
         if actual != tuple(getattr(row, field) for field in CHECK):
-            raise AssertionError(f"Sage native geodesic check failed on {row.graph6}")
+            raise AssertionError(f"Meritve za graf {row.graph6} se ne ujemajo z izračunom v okolju SageMath.")
     for n in (18, 20):
         for side in ("min", "max"):
             a = extreme.loc[(extreme.n == n) & extreme[f"tgd_{side}"], "graph6"].item()
             b = best.loc[(best.n == n) & (best.extreme == side), "graph6"].item()
             if not nx.is_isomorphic(nx.from_graph6_bytes(a.encode()), nx.from_graph6_bytes(b.encode())):
-                raise AssertionError("calibration extremizer mismatch")
-    print(f"NetworkX matched cycles, overlap, girth and bridges on {len(structural)} graphs.")
-    print(f"Sage exact matrix powers, Wiener index and diameter matched on {len(structural)} graphs.")
+                raise AssertionError("Kontrolni zagon iskanja je dal drugačen ekstremni graf kot izčrpni popis.")
+    print(f"NetworkX je za {len(structural)} grafov potrdil število kratkih ciklov, "
+          "njihovo prekrivanje, ožino in število mostov.")
+    print(f"SageMath je za {len(structural)} grafov potrdil izračune s potencami "
+          "celoštevilskih matrik, Wienerjev indeks in premer.")
     for k in range(14):
         graph = Graph(list(chain("E" + "D" * k + "E")), format="list_of_edges")
         tgd, wiener, *_ = sage_pair_check(graph)
         if tgd != (432*k - 192)*2**k + 74*k + 423 or wiener != 8*k**3 + 60*k**2 + 142*k + 111:
-            raise AssertionError(f"diamond-chain formula failed for k={k}")
-    print("Sage confirmed both diamond-chain formulas for k=0,...,13 (orders 10 through 62).")
+            raise AssertionError(f"Izračun za verigo diamantov se pri k = {k} ne ujema s formulama.")
+    print("SageMath je potrdil obe formuli za verige diamantov pri k od 0 do 13 (redi od 10 do 62).")
 
 
 if __name__ == "__main__":

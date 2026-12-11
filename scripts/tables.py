@@ -1,4 +1,4 @@
-"""Write report tables and a one-row-per-order summary of the search log."""
+"""Pripravi tabele za poročilo in povzetek iskanja z eno vrstico za vsak red grafa."""
 from pathlib import Path
 import pandas as pd
 
@@ -39,7 +39,7 @@ def main():
     for n, g in trace.groupby("n", sort=True):
         candidates = winners[winners.n == n].set_index("extreme")
         if (g.tgd.min(), g.tgd.max()) != tuple(candidates.loc[["min","max"], "tgd"]):
-            raise ValueError(f"search log and reported extrema differ at {n}")
+            raise ValueError(f"Pri redu {n} se ekstremne vrednosti v dnevniku iskanja razlikujejo od objavljenih.")
         uniform = g[g.stage == "uniform"]
         q = uniform.tgd
         best_word = g.loc[(g.stage == "chain") & (g.tgd == g.tgd.max()), "origin"]

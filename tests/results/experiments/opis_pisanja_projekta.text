@@ -1,0 +1,1222 @@
+1. ALINEJA
+1.1 KORAK
+Najprej je bil napisan algoritem za tgd(G) v datoteki tgd.py
+To je najpomembnejši del projekta.
+Uporabljen je biu algoritem BFS (Breadth-First Search oziroma iskanje v širino).
+
+Za vsako začetno vozlišče u izračunamo:
+- dist[v]: razdaljo od vozlišča u do vozlišča v.
+- sigma[v]: število najkrajših poti od u do v.
+Ko obiščemo vozlišče v, število najkrajših poti izračunamo kot vsoto števila
+najkrajših poti do vseh njegovih sosedov, ki so eno raven bližje začetnemu vozlišču.
+
+Tako se izognemo naštevanju vseh najkrajših poti.
+
+Poleg funkcije tgd (G) je bila ustvarjena funkcija wiener_index(G),
+ker navodila zahtevajo primerjavo obeh grafovskih invariantov.
+
+(Nekajčasa sem potem v terminalu preverjala pravilnost funkcij):
+sage: test_graphs = [
+....:     graphs.CompleteGraph(4),
+....:     graphs.PetersenGraph(),
+....:     graphs.CycleGraph(6),
+....:     graphs.CompleteBipartiteGraph(3, 3)
+....: ]
+....:
+....: for G in test_graphs:
+....:     print("Število vozlišč:", G.order())
+....:     print("Število povezav:", G.size())
+....:     print("tgd:", tgd(G))
+....:     print("Wienerjev indeks:", wiener_index(G))
+....:     print("-------------------------")
+....:
+Število vozlišč: 4
+Število povezav: 6
+tgd: 6
+Wienerjev indeks: 6
+-------------------------
+Število vozlišč: 10
+Število povezav: 15
+tgd: 75
+Wienerjev indeks: 75
+-------------------------
+Število vozlišč: 6
+Število povezav: 6
+tgd: 36
+Wienerjev indeks: 27
+-------------------------
+Število vozlišč: 6
+Število povezav: 9
+tgd: 45
+Wienerjev indeks: 21
+-------------------------
+
+
+1.2.KORAK
+Naslednji korak: generiranje kubičnih grafov
+Začetek glavnega dela projekta. Nova datoteka enumeration.py, bo avtomatsko
+generirala povezane kubične grafe in za vsakega izračunala oba invarianta.
+
+Postopek: ustariti enumeration.py (v datoteki enumeration.py)
+Program bo za izbrano število vozlišč:
+1. zagnal geng,
+2. prebral vsak generirani graf,
+3. izračunal tgd(G) in Wienerjev indeks,
+4. poiskal najmanjšo in največjo vrednost obeh invariantov.
+
+Preverjanje kode:
+Pričakovanja: Ker sta pri 6 vozliščih samo dva povezana kubična grafa,
+bo program izračunal invarianta za oba in poiskal njune ekstreme.
+
+Pomembno: geng generira neizomorfne grafe,
+zato ne bomo po nepotrebnem računali istih grafov večkrat.
+
+Zagnali smo primer:
+sage: results = analyze_cubic_graphs(6)
+Stevilo vozlisc: 6
+Stevilo generiranih grafov: 2
+
+Minimum tgd: 33
+Maksimum tgd: 45
+
+Minimum Wienerjevega indeksa: 21
+Maksimum Wienerjevega indeksa: 21
+
+Zanimiva ugotovitev: oba grafa imata enak Wienerjev indeks (21),
+vendar različno vrednost tgd.
+To pomeni, da Wienerjev indeks v tem primeru ne razlikuje med grafoma, tgd pa ju.
+
+
+
+1.3. KORAK
+Naslednja naloga: shranjevanje rezultatov v CSV
+Ker bomo analizirali večje število grafov, je smiselno rezultate shranjevati v
+datoteko, da jih bomo lahko kasneje analizirali in primerjali.
+
+Preverjanje shranjevanja:
+sage: load('/home/sage/project/src/tgd.py')
+....: load('/home/sage/project/src/enumeration.py')
+....: results6 = analyze_cubic_graphs(6)
+Stevilo vozlisc: 6
+Stevilo generiranih grafov: 2
+
+Minimum tgd: 33
+Maksimum tgd: 45
+
+Minimum Wienerjevega indeksa: 21
+Maksimum Wienerjevega indeksa: 21
+
+Rezultati so shranjeni v: /home/sage/project/results_6.csv
+sage: import os
+....: print(os.path.exists('/home/sage/project/results_6.csv'))
+True
+sage: with open('/home/sage/project/results_6.csv', 'r') as file:
+....:     print(file.read())
+....:
+tgd,wiener
+45,21
+33,21
+
+
+ Še dva preizkusa:
+sage: results8 = analyze_cubic_graphs(8)
+Stevilo vozlisc: 8
+Stevilo generiranih grafov: 5
+
+Minimum tgd: 54
+Maksimum tgd: 132
+
+Minimum Wienerjevega indeksa: 44
+Maksimum Wienerjevega indeksa: 50
+
+Rezultati so shranjeni v: /home/sage/project/results_8.csv
+sage: results10 = analyze_cubic_graphs(10)
+Stevilo vozlisc: 10
+Stevilo generiranih grafov: 19
+
+Minimum tgd: 75
+Maksimum tgd: 231
+
+Minimum Wienerjevega indeksa: 75
+Maksimum Wienerjevega indeksa: 111
+
+Rezultati so shranjeni v: /home/sage/project/results_10.csv
+
+
+
+1.4. KORAK
+Dodajanje glavne funkcije analyze_all_cubic_graphs(start_n=6, end_n=20).
+Lokacija v datoteki enumeration.py pod obstoječo funkcijo analyze_cubic_graphs(n).
+Ta funkcija:
+- zažene analizo za 6, 8, 10 … do 20 vozlišč;
+- za vsako velikost ustvari svojo datoteko results_n.csv;
+- ustvari še skupno datoteko summary_6_20.csv;
+- sprošča rezultate posamezne analize iz pomnilnika.
+
+Preverjanje delovanja kode:
+Najprej le za grafe z 6, 8 in 10 vozlišč.
+sage: load('/home/sage/project/src/tgd.py')
+....: load('/home/sage/project/src/enumeration.py')
+....:
+....: summary = analyze_all_cubic_graphs(6, 10)
+
+========================================
+ANALIZA ZA 6 VOZLISC
+========================================
+Stevilo vozlisc: 6
+Stevilo generiranih grafov: 2
+
+Minimum tgd: 33
+Maksimum tgd: 45
+
+Minimum Wienerjevega indeksa: 21
+Maksimum Wienerjevega indeksa: 21
+
+Rezultati so shranjeni v: /home/sage/project/results_6.csv
+
+========================================
+ANALIZA ZA 8 VOZLISC
+========================================
+Stevilo vozlisc: 8
+Stevilo generiranih grafov: 5
+
+Minimum tgd: 54
+Maksimum tgd: 132
+
+Minimum Wienerjevega indeksa: 44
+Maksimum Wienerjevega indeksa: 50
+
+Rezultati so shranjeni v: /home/sage/project/results_8.csv
+
+========================================
+ANALIZA ZA 10 VOZLISC
+========================================
+Stevilo vozlisc: 10
+Stevilo generiranih grafov: 19
+
+Minimum tgd: 75
+Maksimum tgd: 231
+
+Minimum Wienerjevega indeksa: 75
+Maksimum Wienerjevega indeksa: 111
+
+Rezultati so shranjeni v: /home/sage/project/results_10.csv
+
+Skupni rezultati:
+{'n': 6, 'count': 2, 'min_tgd': 33, 'max_tgd': 45, 'min_wiener': 21, 'max_wiener': 21}
+{'n': 8, 'count': 5, 'min_tgd': 54, 'max_tgd': 132, 'min_wiener': 44, 'max_wiener': 50}
+{'n': 10, 'count': 19, 'min_tgd': 75, 'max_tgd': 231, 'min_wiener': 75, 'max_wiener': 111}
+
+Povzetek je shranjen v: /home/sage/project/summary_6_20.csv
+
+Dodala sem še grafe z 12 vozlišči:
+sage: summary = analyze_all_cubic_graphs(6, 12)
+
+========================================
+ANALIZA ZA 6 VOZLISC
+========================================
+Stevilo vozlisc: 6
+Stevilo generiranih grafov: 2
+
+Minimum tgd: 33
+Maksimum tgd: 45
+
+Minimum Wienerjevega indeksa: 21
+Maksimum Wienerjevega indeksa: 21
+
+Rezultati so shranjeni v: /home/sage/project/results_6.csv
+
+========================================
+ANALIZA ZA 8 VOZLISC
+========================================
+Stevilo vozlisc: 8
+Stevilo generiranih grafov: 5
+
+Minimum tgd: 54
+Maksimum tgd: 132
+
+Minimum Wienerjevega indeksa: 44
+Maksimum Wienerjevega indeksa: 50
+
+Rezultati so shranjeni v: /home/sage/project/results_8.csv
+
+========================================
+ANALIZA ZA 10 VOZLISC
+========================================
+Stevilo vozlisc: 10
+Stevilo generiranih grafov: 19
+
+Minimum tgd: 75
+Maksimum tgd: 231
+
+Minimum Wienerjevega indeksa: 75
+Maksimum Wienerjevega indeksa: 111
+
+Rezultati so shranjeni v: /home/sage/project/results_10.csv
+
+========================================
+ANALIZA ZA 12 VOZLISC
+========================================
+Stevilo vozlisc: 12
+Stevilo generiranih grafov: 85
+
+Minimum tgd: 156
+Maksimum tgd: 426
+
+Minimum Wienerjevega indeksa: 126
+Maksimum Wienerjevega indeksa: 184
+
+Rezultati so shranjeni v: /home/sage/project/results_12.csv
+
+Skupni rezultati:
+{'n': 6, 'count': 2, 'min_tgd': 33, 'max_tgd': 45, 'min_wiener': 21, 'max_wiener': 21}
+{'n': 8, 'count': 5, 'min_tgd': 54, 'max_tgd': 132, 'min_wiener': 44, 'max_wiener': 50}
+{'n': 10, 'count': 19, 'min_tgd': 75, 'max_tgd': 231, 'min_wiener': 75, 'max_wiener': 111}
+{'n': 12, 'count': 85, 'min_tgd': 156, 'max_tgd': 426, 'min_wiener': 126, 'max_wiener': 184}
+
+Povzetek je shranjen v: /home/sage/project/summary_6_20.csv
+
+
+Posebej najprej preverila za grafe z 14, 16, 18 in 20 vozlišči:
+=============================================================
+sage: results14 = analyze_cubic_graphs(14)
+Stevilo vozlisc: 14
+Stevilo generiranih grafov: 509
+
+Minimum tgd: 225
+Maksimum tgd: 977
+
+Minimum Wienerjevega indeksa: 189
+Maksimum Wienerjevega indeksa: 321
+
+Rezultati so shranjeni v: /home/sage/project/results_14.csv
+==========================================================
+sage: results16 = analyze_cubic_graphs(16)
+Stevilo vozlisc: 16
+Stevilo generiranih grafov: 4060
+
+Minimum tgd: 314
+Maksimum tgd: 2312
+
+Minimum Wienerjevega indeksa: 264
+Maksimum Wienerjevega indeksa: 464
+
+Rezultati so shranjeni v: /home/sage/project/results_16.csv
+==========================================================
+sage: results16 = analyze_cubic_graphs(18)
+Stevilo vozlisc: 18
+Stevilo generiranih grafov: 41301
+
+Minimum tgd: 396
+Maksimum tgd: 3665
+
+Minimum Wienerjevega indeksa: 351
+Maksimum Wienerjevega indeksa: 699
+
+Rezultati so shranjeni v: /home/sage/project/results_18.csv
+===========================================================
+sage: results16 = analyze_cubic_graphs(20)
+Stevilo vozlisc: 20
+Stevilo generiranih grafov: 510489
+
+Minimum tgd: 495
+Maksimum tgd: 7266
+
+Minimum Wienerjevega indeksa: 450
+Maksimum Wienerjevega indeksa: 936
+
+Rezultati so shranjeni v: /home/sage/project/results_20.csv
+============================================================
+
+Nato sem pognala to v sage: import csv
+
+summary = []
+
+for n in range(6, 21, 2):
+    filename = f"/home/sage/project/results_{n}.csv"
+
+    with open(filename, "r", newline="") as file:
+        reader = csv.DictReader(file)
+        rows = list(reader)
+
+    tgd_values = [int(row["tgd"]) for row in rows]
+    wiener_values = [int(row["wiener"]) for row in rows]
+
+    summary.append({
+        "n": n,
+        "count": len(rows),
+        "min_tgd": min(tgd_values),
+        "max_tgd": max(tgd_values),
+        "min_wiener": min(wiener_values),
+        "max_wiener": max(wiener_values)
+    })
+
+filename = "/home/sage/project/summary_6_20.csv"
+
+with open(filename, "w", newline="") as file:
+    writer = csv.writer(file)
+    writer.writerow([
+        "vertices", "number_of_graphs",
+        "min_tgd", "max_tgd",
+        "min_wiener", "max_wiener"
+    ])
+
+    for r in summary:
+        writer.writerow([
+            r["n"], r["count"],
+            r["min_tgd"], r["max_tgd"],
+            r["min_wiener"], r["max_wiener"]
+        ])
+
+print("Skupni rezultati:")
+for r in summary:
+    print(r)
+
+print("Povzetek je shranjen v:", filename)
+
+Tako je program prebral že shranjene datoteke results_6.csv do
+results_20.csv in iz njih sestavil končni povzetek. S tem analize grafov
+ne bo treba ponavljati.
+
+Vrnil je v terminalu:
+65
+17
+18
+21
+23
+24
+26
+27
+28
+Skupni rezultati:
+{'n': 6, 'count': 2, 'min_tgd': 33, 'max_tgd': 45, 'min_wiener': 21, 'max_wiener': 21}
+{'n': 8, 'count': 5, 'min_tgd': 54, 'max_tgd': 132, 'min_wiener': 44, 'max_wiener': 50}
+{'n': 10, 'count': 19, 'min_tgd': 75, 'max_tgd': 231, 'min_wiener': 75, 'max_wiener': 111}
+{'n': 12, 'count': 85, 'min_tgd': 156, 'max_tgd': 426, 'min_wiener': 126, 'max_wiener': 184}
+{'n': 14, 'count': 509, 'min_tgd': 225, 'max_tgd': 977, 'min_wiener': 189, 'max_wiener': 321}
+{'n': 16, 'count': 4060, 'min_tgd': 314, 'max_tgd': 2312, 'min_wiener': 264, 'max_wiener': 464}
+{'n': 18, 'count': 41301, 'min_tgd': 396, 'max_tgd': 3665, 'min_wiener': 351, 'max_wiener': 699}
+{'n': 20, 'count': 510489, 'min_tgd': 495, 'max_tgd': 7266, 'min_wiener': 450, 'max_wiener': 936}
+Povzetek je shranjen v: /home/sage/project/summary_6_20.csv
+
+
+
+1.5. ANALIZA
+Analiza povezanih kubičnih grafov z do 20 vozlišči
+V zadnjem koraku sem razširila analizo na vse povezane kubične grafe z 6, 8,
+10, 12, 14, 16, 18 in 20 vozlišči. Za vsako število vozlišč sem s programom
+geng generirala vse povezane kubične grafe, nato pa za vsak graf izračunala
+TGD in Wienerjev indeks.
+
+Rezultate sem za vsako število vozlišč shranila v svojo datoteko
+CSV (results_n.csv). Na koncu sem pripravila še skupno datoteko
+summary_6_20.csv, v kateri so za vsako število vozlišč zapisani število
+generiranih grafov ter najmanjše in največje vrednosti obeh invariant.
+
+Pri 20 vozliščih je program uspešno generiral in analiziral 510.489
+povezanih kubičnih grafov. Rezultati kažejo, da z večanjem števila vozlišč
+naraščata tudi število generiranih grafov in največji doseženi vrednosti TGD
+ter Wienerjevega indeksa.
+
+
+
+
+
+2. ALINEJA
+2.1 KORAK
+Najprej poiščemo ekstremne grafe pri 20 vozliščih.
+
+V poziv sage:
+# Ekstremne vrednosti
+min_tgd = min(r["tgd"] for r in results16)
+max_tgd = max(r["tgd"] for r in results16)
+
+min_wiener = min(r["wiener"] for r in results16)
+max_wiener = max(r["wiener"] for r in results16)
+
+# Grafi, ki dosegajo ekstreme
+extremes = {
+    "Minimum TGD": [r for r in results16 if r["tgd"] == min_tgd],
+    "Maximum TGD": [r for r in results16 if r["tgd"] == max_tgd],
+    "Minimum Wiener": [r for r in results16 if r["wiener"] == min_wiener],
+    "Maximum Wiener": [r for r in results16 if r["wiener"] == max_wiener]
+}
+
+for name, graphs in extremes.items():
+    print("\n", name)
+    print("Število grafov:", len(graphs))
+
+    for r in graphs:
+        print("TGD:", r["tgd"])
+        print("Wiener:", r["wiener"])
+        print("graph6:", r["graph"].graph6_string())
+
+Vrne nam:
+sage: results16 = analyze_cubic_graphs(20)
+Stevilo vozlisc: 20
+Stevilo generiranih grafov: 510489
+
+Minimum tgd: 495
+Maksimum tgd: 7266
+
+Minimum Wienerjevega indeksa: 450
+Maksimum Wienerjevega indeksa: 936
+
+Rezultati so shranjeni v: /home/sage/project/results_20.csv
+....:         "min_wiener", "max_wiener"
+....:     ])
+....:
+....:     for r in summary:
+....:         writer.writerow([
+....:             r["n"], r["count"],
+....:             r["min_tgd"], r["max_tgd"],
+....:             r["min_wiener"], r["max_wiener"]
+....:         ])
+....:
+....: print("Skupni rezultati:")
+....: for r in summary:
+....:     print(r)
+....:
+....: print("Povzetek je shranjen v:", filename)
+65
+17
+18
+21
+23
+24
+26
+27
+28
+Skupni rezultati:
+{'n': 6, 'count': 2, 'min_tgd': 33, 'max_tgd': 45, 'min_wiener': 21, 'max_wiener': 21}
+{'n': 8, 'count': 5, 'min_tgd': 54, 'max_tgd': 132, 'min_wiener': 44, 'max_wiener': 50}
+{'n': 10, 'count': 19, 'min_tgd': 75, 'max_tgd': 231, 'min_wiener': 75, 'max_wiener': 111}
+{'n': 12, 'count': 85, 'min_tgd': 156, 'max_tgd': 426, 'min_wiener': 126, 'max_wiener': 184}
+{'n': 14, 'count': 509, 'min_tgd': 225, 'max_tgd': 977, 'min_wiener': 189, 'max_wiener': 321}
+{'n': 16, 'count': 4060, 'min_tgd': 314, 'max_tgd': 2312, 'min_wiener': 264, 'max_wiener': 464}
+{'n': 18, 'count': 41301, 'min_tgd': 396, 'max_tgd': 3665, 'min_wiener': 351, 'max_wiener': 699}
+{'n': 20, 'count': 510489, 'min_tgd': 495, 'max_tgd': 7266, 'min_wiener': 450, 'max_wiener': 936}
+Povzetek je shranjen v: /home/sage/project/summary_6_20.csv
+....:     "Minimum TGD": [r for r in results16 if r["tgd"] == min_tgd],
+....:     "Maximum TGD": [r for r in results16 if r["tgd"] == max_tgd],
+....:     "Minimum Wiener": [r for r in results16 if r["wiener"] == min_wiener],
+....:     "Maximum Wiener": [r for r in results16 if r["wiener"] == max_wiener]
+....: }
+....:
+....: for name, graphs in extremes.items():
+....:     print("\n", name)
+....:     print("Število grafov:", len(graphs))
+....:
+....:     for r in graphs:
+....:         print("TGD:", r["tgd"])
+....:         print("Wiener:", r["wiener"])
+....:         print("graph6:", r["graph"].graph6_string())
+....:
+
+ Minimum TGD
+Število grafov: 1
+TGD: 495
+Wiener: 450
+graph6: S????A?O@_@_Aaq?SG@G_DG@P??D_?EG?
+
+ Maximum TGD
+Število grafov: 1
+TGD: 7266
+Wiener: 920
+graph6: S??????o@_@_oCw?E@?e??w?B_?X??WG?
+
+ Minimum Wiener
+Število grafov: 1
+TGD: 495
+Wiener: 450
+graph6: S????A?O@_@_Aaq?SG@G_DG@P??D_?EG?
+
+ Maximum Wiener
+Število grafov: 1
+TGD: 4222
+Wiener: 936
+graph6: S????A?WA_@_?oB@@o?EC_WA__@__A_O?
+
+Torej:
+- Graf z najmanjšim TGD je isti kot graf z najmanjšim Wienerjevim indeksom.
+- Graf z največjim TGD ni isti kot graf z največjim Wienerjevim indeksom.
+- V vseh štirih primerih je ekstrem dosegel natanko en graf.
+To je dober prvi rezultat, vendar za zdaj še ne moremo sklepati, da velja enak vzorec za vsa soda števila vozlišč.
+
+
+
+2.2 KORAK
+Oglejmo si obliko ekstremnih grafov.
+Zdaj želimo ugotoviti, ali imajo ti grafi kakšno skupno strukturno značilnost.
+Za začetek si izpišimo premer in obseg (girth) vsakega ekstremnega grafa ter
+jih narišimo. Za premer in obseg se uporabi vgrajeni funkciji: diameter()
+in girth().
+
+V Sage:
+for name, graphs in extremes.items():
+    G = graphs[0]["graph"]
+
+    print("\n", name)
+    print("TGD:", tgd(G))
+    print("Wienerjev indeks:", wiener_index(G))
+    print("Premer:", G.diameter())
+    print("Obseg (girth):", G.girth())
+    print("Število vozlišč:", G.order())
+    print("Število povezav:", G.size())
+
+    G.show()
+
+Vrne:
+
+ Minimum TGD
+TGD: 495
+Wienerjev indeks: 450
+Premer: 3
+Obseg (girth): 5
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+
+ Maximum TGD
+TGD: 7266
+Wienerjev indeks: 920
+Premer: 12
+Obseg (girth): 3
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+
+ Minimum Wiener
+TGD: 495
+Wienerjev indeks: 450
+Premer: 3
+Obseg (girth): 5
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+
+ Maximum Wiener
+TGD: 4222
+Wienerjev indeks: 936
+Premer: 12
+Obseg (girth): 3
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+
+Torej pri vseh štirih ekstremih gre za povezane kubične grafe z 20 vozlišči
+in 30 povezavami, kar je pričakovano, saj ima vsak kubični graf s 20 vozlišči
+natanko 30 povezav.
+
+Prva opažanja:
+- Graf z najmanjšim TGD ima premer 3 in obseg 5. Njegova vozlišča so torej
+relativno blizu skupaj, najkrajši cikel pa ima dolžino 5.
+- Graf z največjim TGD ima premer 12 in obseg 3. Vsebuje trikotnike, hkrati
+pa ima precej velike razdalje med nekaterimi vozlišči.
+- Graf z največjim Wienerjevim indeksom ima enak premer in obseg kot graf z
+največjim TGD, vendar dosega precej manjši TGD.
+- Najmanjša TGD in najmanjši Wienerjev indeks sta dosežena pri istem grafu.
+To nakazuje, da sta premer in obseg lahko povezana z ekstremnimi vrednostmi
+TGD, vendar sama ne zadoščata za določitev njegove vrednosti.
+
+
+
+2.3 KORAK
+Preverimo, ali se vzorec ponavlja pri manjših grafih
+Naslednji korak je, da enako analizo izvedemo še za n=6,8,10,12,14,16,18.
+Tako lahko ugotovimo, ali imajo grafi z najmanjšim in največjim TGD podobne
+lastnosti tudi pri manjšem številu vozlišč.
+
+Ker CSV-datoteke ne vsebujejo samih grafov, jih morava ponovno generirati.
+Ni treba ponavljati vseh izračunov za 20 vozlišč.
+
+V Sage:
+for n in range(6, 20, 2):
+    print("\n" + "=" * 50)
+    print("ANALIZA EKSTREMNIH GRAFOV ZA n =", n)
+    print("=" * 50)
+
+    results_n = analyze_cubic_graphs(n)
+
+    if not results_n:
+        continue
+
+    min_tgd = min(r["tgd"] for r in results_n)
+    max_tgd = max(r["tgd"] for r in results_n)
+    min_wiener = min(r["wiener"] for r in results_n)
+    max_wiener = max(r["wiener"] for r in results_n)
+
+    extremes_n = {
+        "Minimum TGD": [r for r in results_n if r["tgd"] == min_tgd],
+        "Maximum TGD": [r for r in results_n if r["tgd"] == max_tgd],
+        "Minimum Wiener": [r for r in results_n if r["wiener"] == min_wiener],
+        "Maximum Wiener": [r for r in results_n if r["wiener"] == max_wiener]
+    }
+
+    for name, graphs in extremes_n.items():
+        print("\n", name)
+
+        for r in graphs:
+            G = r["graph"]
+            print("TGD:", r["tgd"])
+            print("Wiener:", r["wiener"])
+            print("Premer:", G.diameter())
+            print("Obseg:", G.girth())
+            print("graph6:", G.graph6_string())
+
+    del results_n
+
+Vrne nam:
+sage: for name, graphs in extremes.items():
+....:     G = graphs[0]["graph"]
+....:
+....:     print("\n", name)
+....:     print("TGD:", tgd(G))
+....:     print("Wienerjev indeks:", wiener_index(G))
+....:     print("Premer:", G.diameter())
+....:     print("Obseg (girth):", G.girth())
+....:     print("Število vozlišč:", G.order())
+....:     print("Število povezav:", G.size())
+....:
+....:     G.show()
+....:
+
+ Minimum TGD
+TGD: 495
+Wienerjev indeks: 450
+Premer: 3
+Obseg (girth): 5
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+
+ Maximum TGD
+TGD: 7266
+Wienerjev indeks: 920
+Premer: 12
+Obseg (girth): 3
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+
+ Minimum Wiener
+TGD: 495
+Wienerjev indeks: 450
+Premer: 3
+Obseg (girth): 5
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+
+ Maximum Wiener
+TGD: 4222
+Wienerjev indeks: 936
+Premer: 12
+Obseg (girth): 3
+Število vozlišč: 20
+Število povezav: 30
+Launched png viewer for Graphics object consisting of 51 graphics primitives
+....:     }
+....:
+....:     for name, graphs in extremes_n.items():
+....:         print("\n", name)
+....:
+....:         for r in graphs:
+....:             G = r["graph"]
+....:             print("TGD:", r["tgd"])
+....:             print("Wiener:", r["wiener"])
+....:             print("Premer:", G.diameter())
+....:             print("Obseg:", G.girth())
+....:             print("graph6:", G.graph6_string())
+....:
+....:     del results_n
+....:
+
+==================================================
+ANALIZA EKSTREMNIH GRAFOV ZA n = 6
+==================================================
+Stevilo vozlisc: 6
+Stevilo generiranih grafov: 2
+
+Minimum tgd: 33
+Maksimum tgd: 45
+
+Minimum Wienerjevega indeksa: 21
+Maksimum Wienerjevega indeksa: 21
+
+Rezultati so shranjeni v: /home/sage/project/results_6.csv
+
+ Minimum TGD
+TGD: 33
+Wiener: 21
+Premer: 2
+Obseg: 3
+graph6: EUxo
+
+ Maximum TGD
+TGD: 45
+Wiener: 21
+Premer: 2
+Obseg: 4
+graph6: EFz_
+
+ Minimum Wiener
+TGD: 45
+Wiener: 21
+Premer: 2
+Obseg: 4
+graph6: EFz_
+TGD: 33
+Wiener: 21
+Premer: 2
+Obseg: 3
+graph6: EUxo
+
+ Maximum Wiener
+TGD: 45
+Wiener: 21
+Premer: 2
+Obseg: 4
+graph6: EFz_
+TGD: 33
+Wiener: 21
+Premer: 2
+Obseg: 3
+graph6: EUxo
+
+==================================================
+ANALIZA EKSTREMNIH GRAFOV ZA n = 8
+==================================================
+Stevilo vozlisc: 8
+Stevilo generiranih grafov: 5
+
+Minimum tgd: 54
+Maksimum tgd: 132
+
+Minimum Wienerjevega indeksa: 44
+Maksimum Wienerjevega indeksa: 50
+
+Rezultati so shranjeni v: /home/sage/project/results_8.csv
+
+ Minimum TGD
+TGD: 54
+Wiener: 44
+Premer: 2
+Obseg: 3
+graph6: GCY^B_
+
+ Maximum TGD
+TGD: 132
+Wiener: 48
+Premer: 3
+Obseg: 4
+graph6: G?zTb_
+
+ Minimum Wiener
+TGD: 60
+Wiener: 44
+Premer: 2
+Obseg: 4
+graph6: GCrb`o
+TGD: 54
+Wiener: 44
+Premer: 2
+Obseg: 3
+graph6: GCY^B_
+
+ Maximum Wiener
+TGD: 84
+Wiener: 50
+Premer: 3
+Obseg: 3
+graph6: GCXmd_
+
+==================================================
+ANALIZA EKSTREMNIH GRAFOV ZA n = 10
+==================================================
+Stevilo vozlisc: 10
+Stevilo generiranih grafov: 19
+
+Minimum tgd: 75
+Maksimum tgd: 231
+
+Minimum Wienerjevega indeksa: 75
+Maksimum Wienerjevega indeksa: 111
+
+Rezultati so shranjeni v: /home/sage/project/results_10.csv
+
+ Minimum TGD
+TGD: 75
+Wiener: 75
+Premer: 2
+Obseg: 5
+graph6: ICOf@pSb?
+
+ Maximum TGD
+TGD: 231
+Wiener: 111
+Premer: 5
+Obseg: 3
+graph6: I?`cspoX?
+
+ Minimum Wiener
+TGD: 75
+Wiener: 75
+Premer: 2
+Obseg: 5
+graph6: ICOf@pSb?
+
+ Maximum Wiener
+TGD: 231
+Wiener: 111
+Premer: 5
+Obseg: 3
+graph6: I?`cspoX?
+
+==================================================
+ANALIZA EKSTREMNIH GRAFOV ZA n = 12
+==================================================
+Stevilo vozlisc: 12
+Stevilo generiranih grafov: 85
+
+Minimum tgd: 156
+Maksimum tgd: 426
+
+Minimum Wienerjevega indeksa: 126
+Maksimum Wienerjevega indeksa: 184
+
+Rezultati so shranjeni v: /home/sage/project/results_12.csv
+
+ Minimum TGD
+TGD: 156
+Wiener: 136
+Premer: 3
+Obseg: 3
+graph6: K?BD?pck?sHG
+
+ Maximum TGD
+TGD: 426
+Wiener: 144
+Premer: 4
+Obseg: 4
+graph6: K??FEagT@WB_
+
+ Minimum Wiener
+TGD: 186
+Wiener: 126
+Premer: 3
+Obseg: 5
+graph6: K?ABEagE`gH_
+TGD: 171
+Wiener: 126
+Premer: 3
+Obseg: 5
+graph6: K?`@E`gEcKE_
+
+ Maximum Wiener
+TGD: 342
+Wiener: 184
+Premer: 6
+Obseg: 3
+graph6: K?`CPbGP`gEG
+
+==================================================
+ANALIZA EKSTREMNIH GRAFOV ZA n = 14
+==================================================
+Stevilo vozlisc: 14
+Stevilo generiranih grafov: 509
+
+Minimum tgd: 225
+Maksimum tgd: 977
+
+Minimum Wienerjevega indeksa: 189
+Maksimum Wienerjevega indeksa: 321
+
+Rezultati so shranjeni v: /home/sage/project/results_14.csv
+
+ Minimum TGD
+TGD: 225
+Wiener: 201
+Premer: 3
+Obseg: 3
+graph6: M?AA@_ghCoIGAgP_?
+
+ Maximum TGD
+TGD: 977
+Wiener: 321
+Premer: 8
+Obseg: 3
+graph6: M??E@_Kof?EGF?BG?
+
+ Minimum Wiener
+TGD: 357
+Wiener: 189
+Premer: 3
+Obseg: 6
+graph6: M???FAW`agD_K_Q_?
+TGD: 267
+Wiener: 189
+Premer: 3
+Obseg: 5
+graph6: M??CBBOQcWAgM?H_?
+TGD: 297
+Wiener: 189
+Premer: 3
+Obseg: 5
+graph6: M??CB@WpD_@WJ?D_?
+TGD: 267
+Wiener: 189
+Premer: 3
+Obseg: 5
+graph6: M?AA@BOi@KHGE_DO?
+TGD: 252
+Wiener: 189
+Premer: 3
+Obseg: 5
+graph6: M?AA@AWwAgDOCoBO?
+TGD: 252
+Wiener: 189
+Premer: 3
+Obseg: 5
+graph6: M?AAD?oqAa@cI_D_?
+TGD: 237
+Wiener: 189
+Premer: 3
+Obseg: 5
+graph6: M?AA@_gaQWCoSGc_?
+
+ Maximum Wiener
+TGD: 977
+Wiener: 321
+Premer: 8
+Obseg: 3
+graph6: M??E@_Kof?EGF?BG?
+
+==================================================
+ANALIZA EKSTREMNIH GRAFOV ZA n = 16
+==================================================
+Stevilo vozlisc: 16
+Stevilo generiranih grafov: 4060
+
+Minimum tgd: 314
+Maksimum tgd: 2312
+
+Minimum Wienerjevega indeksa: 264
+Maksimum Wienerjevega indeksa: 464
+
+Rezultati so shranjeni v: /home/sage/project/results_16.csv
+
+ Minimum TGD
+TGD: 314
+Wiener: 274
+Premer: 4
+Obseg: 3
+graph6: O?AA@?OaEGKOKCAg?k?q?
+
+ Maximum TGD
+TGD: 2312
+Wiener: 456
+Premer: 9
+Obseg: 3
+graph6: O???C@_cSaB_B_B_KOB@?
+
+ Minimum Wiener
+TGD: 378
+Wiener: 264
+Premer: 3
+Obseg: 5
+graph6: O???C@_UEGQOL?IO@o?F?
+TGD: 363
+Wiener: 264
+Premer: 3
+Obseg: 5
+graph6: O??CA?_eF?I_CgAW?w@W?
+TGD: 348
+Wiener: 264
+Premer: 3
+Obseg: 5
+graph6: O??CA?_eEGM?DG?w@g@S?
+TGD: 318
+Wiener: 264
+Premer: 3
+Obseg: 5
+graph6: O??CA?_eEGKOKODG@g?T?
+TGD: 333
+Wiener: 264
+Premer: 3
+Obseg: 5
+graph6: O??CA?oICHKOR?e?Ag?E_
+TGD: 318
+Wiener: 264
+Premer: 3
+Obseg: 5
+graph6: O??CA?oICHKOR?e??w?a_
+
+ Maximum Wiener
+TGD: 1324
+Wiener: 464
+Premer: 9
+Obseg: 3
+graph6: O??CA?oICKOoPOSOBC@O_
+
+==================================================
+ANALIZA EKSTREMNIH GRAFOV ZA n = 18
+==================================================
+Stevilo vozlisc: 18
+Stevilo generiranih grafov: 41301
+
+Minimum tgd: 396
+Maksimum tgd: 3665
+
+Minimum Wienerjevega indeksa: 351
+Maksimum Wienerjevega indeksa: 699
+
+Rezultati so shranjeni v: /home/sage/project/results_18.csv
+
+ Minimum TGD
+TGD: 396
+Wiener: 360
+Premer: 4
+Obseg: 5
+graph6: Q??CA?_CCOW_W_E_Ag?HOGS?Go?
+
+ Maximum TGD
+TGD: 3665
+Wiener: 623
+Premer: 10
+Obseg: 3
+graph6: Q????A?WC`R?EGB_?w?M?WO@_O?
+
+ Minimum Wiener
+TGD: 399
+Wiener: 351
+Premer: 3
+Obseg: 5
+graph6: Q???C@?K@OOaWOa_@cAK?Ca?P_?
+
+ Maximum Wiener
+TGD: 3259
+Wiener: 699
+Premer: 11
+Obseg: 3
+graph6: Q???C@?K?WOW_oOgKC@__F??KG?
+
+
+Zdaj imamo rezultate za vse velikosti od 6 do 20 vozlišč. To je zelo
+pomemben del projekta, saj lahko že primerjamo, kateri vzorci se ponavljajo
+in kateri ne.
+
+Najprej pa ena pomembna ugotovitev: minimum TGD ne sovpada vedno z
+minimumom Wienerjevega indeksa, prav tako maksimuma ne sovpadata vedno.
+Zato TGD in Wienerjev indeks merita različne lastnosti grafov, čeprav sta
+lahko povezana.
+
+Iz primerjave ekstremnih grafov vidimo:
+- Pri \(n=6\) in \(n=10\) minimum TGD sovpada z minimumom Wienerjevega indeksa.
+- Pri \(n=8,12,14,16,18,20\) minimuma ne sovpadata.
+- Pri \(n=10\) in \(n=14\) maksimum TGD sovpada z maksimumom Wienerjevega indeksa.
+- Pri ostalih velikostih maksimuma ne sovpadata.
+Zanimivo je tudi, da pri \(n=14\) isti graf doseže maksimum obeh invariant.
+
+Pri primerjavi premera in obsega se pokaže zanimiv vzorec:
+- Grafi z največjim TGD imajo pri vseh obravnavanih velikostih \(n\geq 10\) obseg 3 ali 4, pri \(n\geq 14\) pa vedno obseg 3.
+- Njihov premer je praviloma večji od premera grafov z najmanjšim TGD.
+- Grafi z najmanjšim TGD imajo praviloma manjši premer, vendar obseg ni vedno večji.
+To je za zdaj opažanje na obravnavanih grafih, ne še dokazana lastnost vseh
+kubičnih grafov.
+
+
+
+2.4 KORAK
+Napišemo funkcijo za računanje števila ciklov in jo shranimo v tgd.py.
+Nato v terminalu poženemo:
+
+sage: G = Graph("S????A?O@_@_Aaq?SG@G_DG@P??D_?EG?", format="graph6")
+....:
+....: print("TGD:", tgd(G))
+....: print("Wienerjev indeks:", wiener_index(G))
+....: print("Število 4-ciklov:", count_cycles(G, 4))
+....: print("Število 6-ciklov:", count_cycles(G, 6))
+....: print("Premer:", G.diameter())
+....: print("Obseg:", G.girth())
+
+Ta pa vrne:
+
+TGD: 495
+Wienerjev indeks: 450
+Število 4-ciklov: 0
+Število 6-ciklov: 5
+Premer: 3
+Obseg: 5
+
+Zanimiva ugotovitev: graf nima nobenega 4-cikla, vsebuje pa 5 ciklov dolžine
+6. Njegov obseg je 5, kar pomeni, da je najkrajši cikel v grafu dolg 5.
+
+Zdaj naredimo enako analizo še za preostale tri ekstremne grafe pri 20
+vozliščih. Tako jih bomo lahko primerjali in ugotovili, ali je
+število kratkih ciklov povezano z vrednostjo TGD.
+
+V terminal:
+extreme_graphs = {
+    "Maksimalni TGD": "S??????o@_@_oCw?E@?e??w?B_?X??WG?",
+    "Maksimalni Wiener": "S????A?WA_@_?oB@@o?EC_WA__@__A_O?"
+}
+
+for name, code in extreme_graphs.items():
+    G = Graph(code, format="graph6")
+
+    print("\n", name)
+    print("TGD:", tgd(G))
+    print("Wienerjev indeks:", wiener_index(G))
+    print("4-cikli:", count_cycles(G, 4))
+    print("6-cikli:", count_cycles(G, 6))
+    print("Premer:", G.diameter())
+    print("Obseg:", G.girth())
+
+Retultat:
+ Maksimalni TGD
+TGD: 7266
+Wienerjev indeks: 920
+4-cikli: 12
+6-cikli: 2
+Premer: 12
+Obseg: 3
+
+ Maksimalni Wiener
+TGD: 4222
+Wienerjev indeks: 936
+4-cikli: 6
+6-cikli: 4
+Premer: 12
+Obseg: 3
+
+
+Kaj lahko ugotovimo?
+1. Premer: Graf z najmanjšim TGD ima premer 3, grafa z največjim TGD in
+Wienerjevim indeksom pa premer 12. To nakazuje, da je pri teh primerih večji
+premer povezan z večjo vrednostjo TGD.
+
+2. Obseg: Oba grafa z največjima vrednostma imata obseg 3, medtem ko ima
+graf z najmanjšim TGD obseg 5.
+
+3. 4-cikli: Graf z največjim TGD ima 12 štiriciklov, graf z največjim
+Wienerjevim indeksom pa 6. Graf z najmanjšim TGD nima nobenega.
+
+4. Primerjava TGD in Wienerjevega indeksa: Graf z največjim TGD nima
+največjega Wienerjevega indeksa. To je pomemben rezultat, saj kaže, da
+indeksa ne izbirata nujno istega ekstremnega grafa.
+
+Ugotovitev:
+Pri povezanih kubičnih grafih z 20 vozlišči smo opazili, da imata grafa z
+največjima vrednostma TGD in Wienerjevega indeksa večji premer in manjši
+obseg kot graf z najmanjšo vrednostjo TGD. Razlikujeta se tudi po številu
+ciklov dolžin 4 in 6. Rezultati kažejo, da premer, obseg in število kratkih
+ciklov vplivajo na strukturo ekstremnih grafov, vendar sami po sebi ne
+zadoščajo za določitev vrednosti TGD.
+
+
+Za naslednjič naprej:
+Naslednji korak: Predlagam, da podobno analizo opraviva še za ekstremne
+grafe pri manjših vrednostih \(n\), predvsem pri 10, 14 in 18 vozliščih.
+Tako bova lahko preverila, ali se opaženi vzorci ponavljajo ali veljajo
+samo za grafe z 20 vozlišči.

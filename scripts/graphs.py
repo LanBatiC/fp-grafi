@@ -1,4 +1,4 @@
-"""Labelled edge sets, graph6, and the graph constructions used in the search."""
+"""Množice povezav označenih grafov, zapis graph6 in konstrukcije grafov za iskanje ekstremov."""
 from itertools import combinations
 
 
@@ -11,7 +11,10 @@ def edges(pairs):
 
 
 def encode(n, graph):
-    """Use the upper triangle in graph6 column order. All orders here are <=62."""
+    """Zapiše zgornji trikotnik matrike sosednosti po stolpcih v obliki graph6.
+
+    Graf ima lahko največ 62 vozlišč.
+    """
     data = bytearray((n * (n - 1) // 2 + 5) // 6)
     for u, v in graph:
         i = v * (v - 1) // 2 + u
@@ -46,7 +49,7 @@ def connected(n, graph):
 
 
 def random_cubic(n, rng):
-    # Uniform stub pairings, conditioned on a simple connected outcome.
+    # Vsa parjenja polpovezav so enako verjetna. Sprejmemo le enostavne povezane grafe.
     stubs = [v for v in range(n) for _ in range(3)]
     while True:
         rng.shuffle(stubs)
@@ -56,7 +59,7 @@ def random_cubic(n, rng):
 
 
 def switch(n, graph, rng):
-    # The first valid proposal is used; connectivity is checked before scoring.
+    # Izberemo prvo veljavno zamenjavo. Pred vrednotenjem preverimo povezanost grafa.
     while True:
         first, second = rng.sample(graph, 2)
         a, b = first
@@ -74,7 +77,7 @@ def switch(n, graph, rng):
 
 
 def expansions(n, graph):
-    """Subdivide two distinct edges and join the two new vertices (order n+2)."""
+    """Podrazdeli dve različni povezavi in poveže novi vozlišči. Tako dobi graf reda n + 2."""
     for e, f in combinations(graph, 2):
         new = [(e[0], n), (e[1], n), (f[0], n + 1), (f[1], n + 1), (n, n + 1)]
         yield tuple(sorted(set(graph).difference((e, f)).union(new)))
@@ -100,7 +103,7 @@ def block(graph, removed):
     return max(v for _, v in graph) + 1, edges(set(graph) - {removed}), *removed
 
 
-# Each entry gives order, edges, left attachment, right attachment.
+# Vsak zapis vsebuje red grafa, povezave ter levo in desno priključno vozlišče.
 CAPS = {"E": cap(K4, (0, 1)), "P": cap(PRISM, (0, 1)),
         "R": cap(PRISM, (0, 3)), "B": cap(K33, (0, 3))}
 BLOCKS = {"D": block(K4, (0, 1)), "F": block(K33, (0, 3))}

@@ -3,3 +3,10 @@
 __pycache__/
 *.pyc
 *.sage.py
+.DS_Store
+._*
+__MACOSX/
+
+# Izpisi začetne različice iz src/enumeration.py
+/results_*.csv
+/summary_6_20.csv
